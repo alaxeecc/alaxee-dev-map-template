@@ -128,19 +128,20 @@ main { padding:22px; max-width:1560px; margin:0 auto; }
 .mind-link { fill:none; stroke:#5a465f; stroke-width:3; opacity:.95; }
 .link-root { stroke:#8a6380; stroke-width:4; }
 .link-ok { stroke:#2f6b46; } .link-doing { stroke:#2c4f73; } .link-todo { stroke:#5a465f; } .link-hold { stroke:#6b5632; } .link-seed { stroke:#4a5c2c; } .link-cut { stroke:#6e303c; }
-.mm-node { position:absolute; border:1px solid var(--line); background:var(--panel-2); color:var(--ink); border-radius:14px; padding:9px 11px; box-shadow:0 10px 24px #0005; line-height:1.45; }
-.mm-node b { display:block; font-size:12.5px; line-height:1.45; }
-.mm-item b { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:2.6em; }
-.mm-item small { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.mm-section b { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.mm-node small { display:block; color:var(--muted); margin-top:4px; font-size:11px; line-height:1.35; max-height:2.8em; overflow:hidden; }
-.mm-root { width:230px; min-height:150px; display:flex; flex-direction:column; justify-content:center; border-color:var(--accent); background:radial-gradient(circle at 30% 20%,#3a2234,#211825 70%); }
+.mm-node { position:absolute; overflow:hidden; border:1px solid var(--line); background:var(--panel-2); color:var(--ink); border-radius:14px; padding:9px 11px; box-shadow:0 10px 24px #0005; line-height:1.4; }
+.mm-node b { display:block; font-size:12.5px; line-height:1.4; overflow-wrap:anywhere; word-break:break-word; }
+.mm-item b { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:2.4em; }
+.mm-item small { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.mm-section b { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.mm-node small { display:block; color:var(--muted); margin-top:4px; font-size:11px; line-height:1.32; max-height:2.64em; overflow:hidden; overflow-wrap:anywhere; }
+.mm-root { width:230px; height:190px; display:flex; flex-direction:column; justify-content:center; border-color:var(--accent); background:radial-gradient(circle at 30% 20%,#3a2234,#211825 70%); }
 .mm-root b { color:var(--accent); font-size:22px; line-height:1.25; }
-.mm-root small { max-height:none; color:var(--muted); }
-.mm-section { width:245px; height:78px; cursor:pointer; text-align:left; font:inherit; border-left:4px solid var(--accent); }
+.mm-root small { max-height:none; color:var(--muted); overflow-wrap:anywhere; }
+.mm-section { display:block; width:300px; height:96px; cursor:pointer; text-align:left; font:inherit; border-left:4px solid var(--accent); overflow:hidden; }
 .mm-section:hover,.mm-item:hover { border-color:var(--accent); }
-.mm-section .section-meta { display:flex; justify-content:space-between; gap:8px; align-items:baseline; color:var(--muted); font-size:11px; margin-top:5px; }
-.mm-item { position:relative; width:390px; height:78px; color:var(--ink); text-decoration:none; border-left:4px solid var(--todo); padding:8px 10px; }
+.mm-section .section-meta { display:flex; justify-content:space-between; gap:8px; align-items:baseline; color:var(--muted); font-size:10.5px; margin-top:4px; overflow:hidden; white-space:nowrap; }
+.mm-section .section-meta span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.mm-item { position:relative; display:block; width:390px; height:116px; color:var(--ink); text-decoration:none; border-left:4px solid var(--todo); padding:8px 10px; overflow:hidden; }
 .mm-item.ok { border-left-color:var(--ok); } .mm-item.doing { border-left-color:var(--doing); } .mm-item.hold { border-left-color:var(--hold); } .mm-item.seed { border-left-color:var(--seed); } .mm-item.cut { border-left-color:var(--cut); opacity:.8; }
 .mm-topline { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px; }
 .mm-key { color:var(--accent); font-weight:800; font-size:11px; letter-spacing:.18em; }
@@ -183,6 +184,7 @@ main { padding:22px; max-width:1560px; margin:0 auto; }
 table { border-collapse:collapse; width:100%; font-size:13.5px; } th,td { padding:7px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; } thead th { background:#241b2c; color:var(--accent); } tbody tr:hover { background:#221a28; }
 .hit { outline:1px solid var(--accent); } .miss { display:none !important; }
 footer { color:var(--muted); font-size:12.5px; padding:10px 22px 28px; max-width:1560px; margin:0 auto; }
+code { overflow-wrap:anywhere; word-break:break-word; white-space:normal; }
 @media (max-width:1200px) { .audit-grid { grid-template-columns:repeat(2,minmax(220px,1fr)); } .mind-wrap { grid-template-columns:1fr; } .mind-root { position:static; min-height:auto; } }
 @media (max-width:760px) { header { flex-wrap:wrap; } header input[type=search] { flex:1 1 100%; margin-left:0; } .filterbar { top:96px; } .view-tabs { top:134px; } .connect-grid { grid-template-columns:1fr; } .connect-hero h1 { font-size:26px; } .hero { flex-direction:column; text-align:center; } .hero-copy p { margin-left:auto; margin-right:auto; } .summary-chips { justify-content:center; } .audit-grid { grid-template-columns:1fr; } .board { grid-template-columns:repeat(6,minmax(82vw,1fr)); } .tree-children { padding-left:12px; } .section-node summary { grid-template-columns:36px minmax(0,1fr); } .section-counts { grid-column:2; } }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
@@ -445,11 +447,16 @@ function escapeCell(value) {
 function parseDevMapMarkdown(markdown) {
   const { base } = splitDevMap(markdown);
   const sections = [];
-  let current = null, table = [], rowId = 0;
+  const archived = [];
+  let current = null, currentIsArchive = false, table = [], rowId = 0;
   const flush = () => {
     for (const r of tableBody(table)) {
-      rowId += 1;
-      if (current) current.items.push({ id: rowId, note: '', ...rowMeta(r) });
+      if (current) {
+        rowId += 1;
+        current.items.push({ id: rowId, note: '', ...rowMeta(r) });
+      } else if (currentIsArchive) {
+        archived.push(rowMeta(r));
+      }
     }
     table = [];
   };
@@ -460,13 +467,21 @@ function parseDevMapMarkdown(markdown) {
     if (heading) {
       const raw = heading[1].trim();
       const m = /^([A-H])\s*·\s*(.+)$/.exec(raw);
-      current = { key: m ? m[1] : `#${sections.length + 1}`, heading: raw, name: m ? m[2].trim() : raw, items: [] };
-      sections.push(current);
+      if (m) {
+        current = { key: m[1], heading: raw, name: m[2].trim(), items: [] };
+        sections.push(current);
+        currentIsArchive = false;
+      } else {
+        current = null;
+        currentIsArchive = /收起|已完成.*废案|archived/i.test(raw);
+      }
     } else if (line.startsWith('## ')) {
       current = null;
+      currentIsArchive = false;
     }
   }
   flush();
+  sections.archived = archived;
   sections.unmatched = attachOwnerNotes(sections, parseOwnerNotes(markdown));
   return sections;
 }
@@ -501,6 +516,7 @@ function serializeDevMapWithNotes(markdown, sections, preserveUnmatched) {
 function summarize(sections) {
   const flat = [];
   sections.forEach(sec => sec.items.forEach(item => flat.push({ ...item, section: sec.key, sectionName: sec.name })));
+  (sections.archived || []).forEach(item => flat.push({ ...item, section: '已收起', sectionName: '已完成 / 废案' }));
   const counts = Object.fromEntries(STATUS_META.map(s => [s.cls, 0]));
   flat.forEach(i => { counts[i.cls] = (counts[i.cls] || 0) + 1; });
   const total = flat.length, cut = counts.cut || 0, active = total - cut, done = counts.ok || 0;
@@ -706,7 +722,7 @@ if (typeof document !== 'undefined') {
       return n ? `${s.emoji} ${n}` : '';
     }).filter(Boolean).join(' · ') || '空';
   }
-  const MIND = { ROOT_W: 230, ROOT_H: 160, SEC_W: 245, SEC_H: 78, ITEM_W: 390, ITEM_H: 78, GAP: 14, SECTION_STEP: 34, X_ROOT: 40, X_SEC: 360, X_ITEM: 720 };
+  const MIND = { ROOT_W: 230, ROOT_H: 190, SEC_W: 300, SEC_H: 96, ITEM_W: 390, ITEM_H: 116, GAP: 16, SECTION_STEP: 40, X_ROOT: 40, X_SEC: 360, X_ITEM: 750 };
   const MIND_EXPANDED_KEY = 'dev-map-viewer-mind-expanded';
   let mindDrag = null, mindSuppressUntil = 0;
   function loadMindExpanded() {
@@ -727,7 +743,8 @@ if (typeof document !== 'undefined') {
     return state.mindExpanded;
   }
   function mindLinkPath(from, to, cls) {
-    const dx = Math.max(56, Math.abs(to.x - from.x) * 0.45);
+    const distance = Math.max(1, Math.abs(to.x - from.x));
+    const dx = Math.max(12, Math.min(90, distance * 0.45));
     return `<path class="mind-link ${cls || ''}" d="M ${from.x} ${from.y} C ${from.x + dx} ${from.y}, ${to.x - dx} ${to.y}, ${to.x} ${to.y}"/>`;
   }
   function layoutMindMap() {
@@ -785,7 +802,7 @@ if (typeof document !== 'undefined') {
       if (node.type === 'section') {
         const sec = node.sec;
         const counts = mindStatusLine(sec.items);
-        return `<button class="mm-node mm-section" type="button" data-mind-toggle="${escapeHtml(sec.key)}" style="left:${node.x}px;top:${node.y}px" aria-expanded="${node.isOpen}" title="点一下 ${node.isOpen ? '收起' : '展开'} 这一线"><span class="mm-key">${node.isOpen ? '▾' : '▸'} ${escapeHtml(sec.key)}</span><b>${inlineMarkdown(sec.name)}</b><span class="section-meta"><span>${escapeHtml(counts)}</span><span>${sec.items.length} 件</span></span></button>`;
+        return `<button class="mm-node mm-section" type="button" data-mind-toggle="${escapeHtml(sec.key)}" style="left:${node.x}px;top:${node.y}px" aria-expanded="${node.isOpen}" title="${escapeHtml((node.isOpen ? '收起' : '展开') + '：' + sec.name)}"><span class="mm-key">${node.isOpen ? '▾' : '▸'} ${escapeHtml(sec.key)}</span><b>${inlineMarkdown(sec.name)}</b><span class="section-meta"><span>${escapeHtml(counts)}</span><span>${sec.items.length} 件</span></span></button>`;
       }
       const item = node.item, sec = node.sec;
       return `<div class="mm-node mm-item ${item.cls}" role="button" tabindex="0" data-mm-row="${item.id}" style="left:${node.x}px;top:${node.y}px" title="${item.note ? escapeHtml('✎ ' + item.note) : escapeHtml(item.evidence)}"><span class="mm-topline"><span class="mm-key">${escapeHtml(sec.key)}</span><button class="mm-note-btn" type="button" data-mm-note="${escapeHtml(sec.key)}:${item.id}" title="直接给这个节点写备注">✎</button><span class="mm-status">${escapeHtml(item.status)}</span></span><b>${inlineMarkdown(item.node)}</b><small>${item.note ? '✎ ' + inlineMarkdown(item.note) : inlineMarkdown(item.evidence)}</small></div>`;
@@ -826,12 +843,13 @@ if (typeof document !== 'undefined') {
     if (expanded.has(key)) expanded.delete(key); else expanded.add(key);
     storeMindExpanded(expanded);
     drawMindMap();
+    mindFit();
   }
   function mindSetAll(expand) {
     state.mindExpanded = expand ? new Set((state.sections || []).map(sec => sec.key)) : new Set();
     storeMindExpanded(state.mindExpanded);
     drawMindMap();
-    if (expand) mindFit();
+    mindFit();
   }
   function mindExpandMatching(predicate) {
     state.mindExpanded = new Set((state.sections || []).filter(sec => (sec.items || []).some(predicate)).map(sec => sec.key));
