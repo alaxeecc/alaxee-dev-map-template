@@ -8,7 +8,7 @@
 <style>
 :root { --bg:#16101a; --panel:#201726; --panel-2:#241a2a; --ink:#efe3ec; --muted:#a89aa6; --line:#3a2c3e; --accent:#e8a0c4; --ok:#8ee0a8; --doing:#8ecbff; --todo:#cfc3cf; --hold:#ffd79a; --seed:#b7e08e; --cut:#ff9aa8; }
 * { box-sizing:border-box; }
-body { margin:0; min-height:100vh; background:radial-gradient(1200px 620px at 15% -10%, #2a1c2a 0, transparent 60%), var(--bg); color:var(--ink); font:15px/1.65 "Noto Serif SC","Songti SC",serif; }
+body { margin:0; min-height:100vh; overflow-x:hidden; background:radial-gradient(1200px 620px at 15% -10%, #2a1c2a 0, transparent 60%), var(--bg); color:var(--ink); font:15px/1.65 "Noto Serif SC","Songti SC",serif; }
 header { position:sticky; top:0; z-index:10; display:flex; gap:12px; align-items:center; padding:10px 22px; background:#1a1320e8; backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
 header h1 { font-size:17px; margin:0; color:var(--accent); white-space:nowrap; }
 .repo-badge { max-width:360px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); border:1px solid var(--line); background:var(--panel); border-radius:999px; padding:5px 12px; font-size:12.5px; }
@@ -129,6 +129,8 @@ main { padding:22px; max-width:1560px; margin:0 auto; }
 .mind-link.dim { opacity:.08; }
 .mm-dim { opacity:.2; filter:saturate(.55); }
 .audit-panel[hidden] { display:none; }
+.mind-note-editor[hidden] { display:none; }
+header input[type=search] { min-width:0; }
 .link-root { stroke:#8a6380; stroke-width:4; }
 .link-ok { stroke:#2f6b46; } .link-doing { stroke:#2c4f73; } .link-todo { stroke:#5a465f; } .link-hold { stroke:#6b5632; } .link-seed { stroke:#4a5c2c; } .link-cut { stroke:#6e303c; }
 .mm-node { position:absolute; overflow:hidden; border:1px solid var(--line); background:var(--panel-2); color:var(--ink); border-radius:13px; padding:7px 9px; box-shadow:0 8px 20px #0005; line-height:1.34; }
@@ -261,6 +263,14 @@ code { overflow-wrap:anywhere; word-break:break-word; white-space:normal; }
         <div class="summary-chips" id="summaryChips"></div>
       </div>
     </section>
+    <div class="view-tabs" role="tablist" aria-label="开发树查看方式">
+      <button class="view-tab active" data-view="board" role="tab" aria-selected="true">状态分栏</button>
+      <button class="view-tab" data-view="mind" role="tab" aria-selected="false">脑图（可缩放）</button>
+      <button class="view-tab" data-view="tree" role="tab" aria-selected="false">开发线折叠图</button>
+      <button class="view-tab" data-view="table" role="tab" aria-selected="false">证据总表</button>
+      <button class="view-tab" data-view="notes" role="tab" aria-selected="false">✎ 主人备注</button>
+    </div>
+    <section id="view-board" class="view view-board" role="tabpanel">
     <section class="audit-panel">
       <h2>一眼看漏掉</h2>
       <div class="audit-grid">
@@ -271,14 +281,8 @@ code { overflow-wrap:anywhere; word-break:break-word; white-space:normal; }
         <div class="audit-card weak"><h3>证据偏少 <b id="auditWeakCount">0</b></h3><p>自动检查：没看到 PR / commit / 文档路径等硬锚点；只提示补一条，不代表错。</p><ul id="auditWeakList"></ul></div>
       </div>
     </section>
-    <div class="view-tabs" role="tablist" aria-label="开发树查看方式">
-      <button class="view-tab active" data-view="board" role="tab" aria-selected="true">状态分栏</button>
-      <button class="view-tab" data-view="mind" role="tab" aria-selected="false">脑图（可缩放）</button>
-      <button class="view-tab" data-view="tree" role="tab" aria-selected="false">开发线折叠图</button>
-      <button class="view-tab" data-view="table" role="tab" aria-selected="false">证据总表</button>
-      <button class="view-tab" data-view="notes" role="tab" aria-selected="false">✎ 主人备注</button>
-    </div>
-    <section id="view-board" class="view view-board" role="tabpanel"><div class="board" id="board"></div></section>
+      <div class="board" id="board"></div>
+    </section>
     <section id="view-mind" class="view view-mind" role="tabpanel" hidden>
       <div class="mind-stage">
         <div class="mind-toolbar">
@@ -1097,7 +1101,6 @@ if (typeof document !== 'undefined') {
   }
   function applyView(name) {
     document.querySelectorAll('.view').forEach(s => { s.hidden = s.id !== `view-${name}`; });
-    const auditPanel = document.querySelector('.audit-panel'); if (auditPanel) auditPanel.hidden = name !== 'board';
     document.querySelectorAll('.view-tab').forEach(b => { const active = b.dataset.view === name; b.classList.toggle('active', active); b.setAttribute('aria-selected', String(active)); });
   }
   function applyFilters() {
