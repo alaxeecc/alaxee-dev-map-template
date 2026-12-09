@@ -11,7 +11,7 @@
 | `docs/DEV_MAP.md` | 开发树骨架（图例 ✅🔄⬜⏸🌱🪓 + mermaid 主干 + 表格 + 更新契约） |
 | `docs/DEV_MAP.html` | 单文件查看器（状态分栏、待你处理提示、开发线折叠图、搜索/筛选；无需网络） |
 | `scripts/build_dev_map_html.py` | md→html 生成器（仅标准库）：改 md 后 `python scripts/build_dev_map_html.py` 重生成 |
-| `tools/dev-map-viewer.html` | 独立单文件查看器：双击即开；拖入仅临时预览不会自动更新；记住仓库里的 `docs/DEV_MAP.md` 后下次打开自动读最新；私有仓可“一键打开预填只读 token 表单”+“读取仓库列表” |
+| `tools/dev-map-viewer.html` | 独立单文件查看器：双击即开；拖入仅临时预览不会自动更新；记住仓库里的 `docs/DEV_MAP.md` 后下次打开自动读最新；有“脑图（可缩放）”视图：滚轮缩放、拖拽平移、点开发线折叠/展开；私有仓可“一键打开预填只读 token 表单”+“读取仓库列表” |
 | `index.html` / `.nojekyll` | GitHub Pages 跳转入口：固定链接打开后自动跳到查看器 |
 | `AGENTS.snippet.md` | 贴进目标仓库 `AGENTS.md` 的「开发树纪律」（同提交更新 + 废弃必须写三样） |
 | `README.md` | 本文件 |
