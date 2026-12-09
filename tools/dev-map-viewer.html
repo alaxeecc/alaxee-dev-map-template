@@ -140,12 +140,32 @@ main { padding:22px; max-width:1560px; margin:0 auto; }
 .mm-section { width:245px; height:78px; cursor:pointer; text-align:left; font:inherit; border-left:4px solid var(--accent); }
 .mm-section:hover,.mm-item:hover { border-color:var(--accent); }
 .mm-section .section-meta { display:flex; justify-content:space-between; gap:8px; align-items:baseline; color:var(--muted); font-size:11px; margin-top:5px; }
-.mm-item { width:390px; height:78px; text-decoration:none; border-left:4px solid var(--todo); padding:8px 10px; }
+.mm-item { position:relative; width:390px; height:78px; color:var(--ink); text-decoration:none; border-left:4px solid var(--todo); padding:8px 34px 8px 10px; }
 .mm-item.ok { border-left-color:var(--ok); } .mm-item.doing { border-left-color:var(--doing); } .mm-item.hold { border-left-color:var(--hold); } .mm-item.seed { border-left-color:var(--seed); } .mm-item.cut { border-left-color:var(--cut); opacity:.8; }
 .mm-topline { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px; }
 .mm-key { color:var(--accent); font-weight:800; font-size:11px; letter-spacing:.18em; }
 .mm-status { color:var(--muted); white-space:nowrap; font-size:11px; }
 .mind-footnote { color:var(--muted); font-size:12px; padding:8px 12px; border-top:1px solid var(--line); background:#20172688; }
+.mind-viewport { user-select:none; -webkit-user-select:none; }
+.mm-node,.mm-node * { user-select:none; -webkit-user-select:none; }
+.mm-item { cursor:pointer; }
+.mm-note-btn { position:absolute; top:6px; right:8px; border:1px solid #6b5632; background:#2a2112; color:#ffd79a; border-radius:8px; font-size:12px; line-height:1; padding:2px 6px; cursor:pointer; }
+.mm-note-btn:hover { border-color:#ffd79a; }
+.mind-note-editor { position:absolute; right:16px; bottom:16px; z-index:6; width:min(430px, calc(100% - 32px)); border:1px solid var(--accent); border-radius:16px; background:#241a2a; box-shadow:0 18px 50px #000a; padding:12px; }
+.mind-note-editor h3 { margin:0 0 4px; font-size:15px; color:var(--accent); }
+.mind-note-editor p { margin:0 0 8px; color:var(--muted); font-size:12px; line-height:1.5; }
+.mind-note-editor textarea { width:100%; min-height:96px; resize:vertical; background:#1a1420; border:1px solid var(--line); color:var(--ink); border-radius:12px; padding:10px; font:inherit; outline:none; }
+.mind-note-editor textarea:focus { border-color:var(--accent); }
+.mind-note-editor .notes-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:8px; }
+.mind-note-editor small { display:block; margin-top:8px; color:var(--muted); line-height:1.5; }
+.notes-tip { margin:0 0 12px; padding:12px 14px; border:1px dashed #6b5632; background:#261c10; border-radius:14px; color:var(--hold); line-height:1.6; font-size:13px; }
+.notes-group { border:1px solid var(--line); border-radius:16px; overflow:hidden; background:#1e1723; }
+.notes-group summary { cursor:pointer; list-style:none; display:flex; justify-content:space-between; gap:12px; align-items:baseline; padding:10px 12px; background:#241b2c; }
+.notes-group summary::-webkit-details-marker { display:none; }
+.notes-group[open] summary { border-bottom:1px solid var(--line); }
+.notes-group summary span { color:var(--muted); font-size:12px; white-space:nowrap; }
+.notes-group .note-row { border:0; border-radius:0; background:transparent; border-bottom:1px solid #2c2233; }
+.notes-group .note-row:last-child { border-bottom:0; }
 .section-node { border:1px solid var(--line); border-radius:16px; background:var(--panel); overflow:hidden; }
 .section-node summary { display:grid; grid-template-columns:44px minmax(0,1fr) auto; gap:12px; align-items:center; cursor:pointer; padding:11px 14px; list-style:none; }
 .section-node summary::-webkit-details-marker { display:none; }
@@ -273,7 +293,17 @@ footer { color:var(--muted); font-size:12.5px; padding:10px 22px 28px; max-width
             <div id="mindNodes"></div>
           </div>
         </div>
-        <div class="mind-footnote">脑图使用本页解析出的同一份数据；刷新会重新读取最新来源。点节点可折叠/展开开发线；证据表仍用于搜索筛选。</div>
+        <div class="mind-note-editor" id="mindNoteEditor" hidden>
+          <h3 id="mindNoteTitle">✎ 备注节点</h3>
+          <p id="mindNotePath"></p>
+          <textarea id="mindNoteText" placeholder="例：先看这个 / 等我拍板 / 别碰这个方向 / 不要做 / 做完再说"></textarea>
+          <div class="notes-actions">
+            <button class="btn" id="mindNoteClose" type="button">记下并收起</button>
+            <button class="btn primary" id="mindNoteGoNotes" type="button">记下并去写回</button>
+          </div>
+          <small>这里只是先记进这棵树；真正让 Agent 看见，还要到“✎ 主人备注”点“写回本机 DEV_MAP.md”，或下载/复制后替换并提交。</small>
+        </div>
+        <div class="mind-footnote">脑图使用本页解析出的同一份数据；刷新会重新读取最新来源。点节点正文切到证据总表；点节点右上角 ✎ 直接写备注。证据表仍用于搜索筛选。</div>
       </div>
     </section>
     <section id="view-tree" class="view view-tree" role="tabpanel" hidden><div class="mind-wrap"><div class="mind-root"><span>根</span><b id="mindRootName">开发树</b><small>状态没有混在一起：先看状态，再看线</small></div><div class="mind-branches" id="branches"></div></div></section>
@@ -292,6 +322,7 @@ footer { color:var(--muted); font-size:12.5px; padding:10px 22px 28px; max-width
           </div>
         </div>
         <div class="notes-status" id="notesStatus">没有未保存改动</div>
+        <div class="notes-tip"><b>不知道怎么写就写一句短句：</b>先看这个 / 等我拍板 / 别碰这个方向 / 不要做 / 做完再说。写不确定的就别写——乱写会让 Agent 猜错方向。<br>注意：这里只是页面里的草稿；真正让 Agent 看见，要点“写回本机 DEV_MAP.md”，或下载/复制后替换到仓库并提交。脑图里点节点右上角 ✎ 也能直接写同一条备注。</div>
         <div class="notes-unmatched" id="notesUnmatched" hidden></div>
         <div class="notes-list" id="notesList"></div>
       </div>
@@ -568,7 +599,7 @@ if (typeof module !== 'undefined') {
 
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
-  const state = { source: '', title: '', markdown: '', sections: [], fileHandle: null, mindExpanded: null, notesDirty: false, mindView: { x: 40, y: 60, scale: 1, width: 1400, height: 900 } };
+  const state = { source: '', title: '', markdown: '', sections: [], fileHandle: null, mindExpanded: null, notesDirty: false, mindNoteEditing: null, mindView: { x: 40, y: 60, scale: 1, width: 1400, height: 900 } };
   const connect = $('connect'), viewer = $('viewer'), loading = $('loading');
   const repoBadge = $('repoBadge'), search = $('search');
   const onlyOpen = $('onlyOpen'), onlyOwner = $('onlyOwner'), onlyWeak = $('onlyWeak');
@@ -757,7 +788,7 @@ if (typeof document !== 'undefined') {
         return `<button class="mm-node mm-section" type="button" data-mind-toggle="${escapeHtml(sec.key)}" style="left:${node.x}px;top:${node.y}px" aria-expanded="${node.isOpen}" title="点一下 ${node.isOpen ? '收起' : '展开'} 这一线"><span class="mm-key">${node.isOpen ? '▾' : '▸'} ${escapeHtml(sec.key)}</span><b>${inlineMarkdown(sec.name)}</b><span class="section-meta"><span>${escapeHtml(counts)}</span><span>${sec.items.length} 件</span></span></button>`;
       }
       const item = node.item, sec = node.sec;
-      return `<a class="mm-node mm-item ${item.cls}" href="#row-${item.id}" data-mm-row="${item.id}" style="left:${node.x}px;top:${node.y}px" title="${item.note ? escapeHtml('✎ ' + item.note) : escapeHtml(item.evidence)}"><span class="mm-topline"><span class="mm-key">${escapeHtml(sec.key)}</span><span class="mm-status">${escapeHtml(item.status)}</span></span><b>${inlineMarkdown(item.node)}</b><small>${item.note ? '✎ ' + inlineMarkdown(item.note) : inlineMarkdown(item.evidence)}</small></a>`;
+      return `<div class="mm-node mm-item ${item.cls}" role="button" tabindex="0" data-mm-row="${item.id}" style="left:${node.x}px;top:${node.y}px" title="${item.note ? escapeHtml('✎ ' + item.note) : escapeHtml(item.evidence)}"><span class="mm-topline"><span class="mm-key">${escapeHtml(sec.key)}</span><button class="mm-note-btn" type="button" data-mm-note="${escapeHtml(sec.key)}:${item.id}" title="直接给这个节点写备注">✎</button><span class="mm-status">${escapeHtml(item.status)}</span></span><b>${inlineMarkdown(item.node)}</b><small>${item.note ? '✎ ' + inlineMarkdown(item.note) : inlineMarkdown(item.evidence)}</small></div>`;
     }).join('');
     applyMindTransform();
   }
@@ -839,7 +870,12 @@ if (typeof document !== 'undefined') {
       unmatchedBox.textContent = '';
     }
     $('notesStatus').textContent = state.notesDirty ? '有未保存改动（写回/下载/复制才会进 DEV_MAP.md）' : '没有未保存改动';
-    list.innerHTML = sections.map(sec => sec.items.map(item => `<div class="note-row" data-note-section="${escapeHtml(sec.key)}" data-note-id="${item.id}" data-search="${escapeHtml((sec.key + ' ' + item.search).toLowerCase())}" data-state-group="${item.stateGroup}" data-wait-owner="${item.waitOwner}" data-weak="${item.weak}"><div class="note-main"><span class="mm-key">${escapeHtml(sec.key)} · ${escapeHtml(item.status)}</span><b>${inlineMarkdown(item.node)}</b><small>${inlineMarkdown(item.evidence)}</small></div><label><span class="sr-only">备注</span><textarea class="note-input ${item.note ? 'has-note' : ''}" placeholder="写你的想法 / 优先级 / 禁区…">${escapeHtml(item.note || '')}</textarea></label></div>`).join('')).join('');
+    list.innerHTML = sections.map(sec => {
+      const openCount = sec.items.filter(item => item.stateGroup === 'open').length;
+      const noteCount = sec.items.filter(item => String(item.note || '').trim()).length;
+      const rows = sec.items.map(item => `<div class="note-row" data-note-section="${escapeHtml(sec.key)}" data-note-id="${item.id}" data-search="${escapeHtml((sec.key + ' ' + item.search).toLowerCase())}" data-state-group="${item.stateGroup}" data-wait-owner="${item.waitOwner}" data-weak="${item.weak}"><div class="note-main"><span class="mm-key">${escapeHtml(sec.key)} · ${escapeHtml(item.status)}</span><b>${inlineMarkdown(item.node)}</b><small>${inlineMarkdown(item.evidence)}</small></div><label><span class="sr-only">备注</span><textarea class="note-input ${item.note ? 'has-note' : ''}" placeholder="例：先看这个 / 等我拍板 / 别碰这个方向 / 不要做 / 做完再说">${escapeHtml(item.note || '')}</textarea></label></div>`).join('');
+      return `<details class="notes-group" open data-note-group="${escapeHtml(sec.key)}"><summary><span><b>${escapeHtml(sec.key)} · ${inlineMarkdown(sec.name)}</b></span><span>${openCount} 个未收口 · ${noteCount} 条备注</span></summary>${rows || '<div class="note-row"><div class="note-main"><b>这一线没有节点</b><small>见文末「收起 · 已完成 / 废案」</small></div></div>'}</details>`;
+    }).join('');
     list.querySelectorAll('textarea.note-input').forEach(area => area.addEventListener('input', () => updateNoteFromTextarea(area)));
   }
   function updateNoteFromTextarea(area) {
@@ -906,6 +942,45 @@ if (typeof document !== 'undefined') {
       $('notesStatus').textContent = '浏览器不让写剪贴板；改用“下载带备注的 DEV_MAP.md”。';
     }
     renderNotes();
+  }
+  function parseMindNoteSpec(spec) {
+    const idx = String(spec || '').indexOf(':');
+    if (idx < 0) return null;
+    return { key: String(spec).slice(0, idx), id: Number(String(spec).slice(idx + 1)) };
+  }
+  function findMindNoteTarget(target) {
+    const sec = (state.sections || []).find(section => section.key === target.key);
+    const item = sec && sec.items.find(entry => Number(entry.id) === Number(target.id));
+    return sec && item ? { sec, item } : null;
+  }
+  function openMindNoteEditor(spec) {
+    const target = parseMindNoteSpec(spec);
+    const hit = target && findMindNoteTarget(target);
+    const editor = $('mindNoteEditor');
+    if (!hit) { $('notesStatus').textContent = '这个节点不见了；刷新后再试。'; return; }
+    state.mindNoteEditing = { key: hit.sec.key, id: hit.item.id };
+    $('mindNoteTitle').textContent = `✎ ${hit.sec.key} · 备注这个节点`;
+    $('mindNotePath').textContent = `${hit.sec.key} · ${hit.sec.name} → ${plainCell(hit.item.node)}`;
+    $('mindNoteText').value = hit.item.note || '';
+    editor.hidden = false;
+    $('mindNoteText').focus();
+  }
+  function updateMindNoteFromEditor() {
+    const current = state.mindNoteEditing;
+    const hit = current && findMindNoteTarget(current);
+    if (!hit) return;
+    hit.item.note = $('mindNoteText').value;
+    state.notesDirty = true;
+    const notesStatus = $('notesStatus'); if (notesStatus) notesStatus.textContent = '有未保存改动（写回/下载/复制才会进 DEV_MAP.md）';
+    const nodeEl = $('mindNodes').querySelector(`[data-mm-row="${hit.item.id}"] small`);
+    if (nodeEl) nodeEl.textContent = hit.item.note.trim() ? `✎ ${plainCell(hit.item.note)}` : hit.item.evidence;
+  }
+  function closeMindNoteEditor(goNotes) {
+    updateMindNoteFromEditor();
+    $('mindNoteEditor').hidden = true;
+    state.mindNoteEditing = null;
+    drawMindMap();
+    if (goNotes) { applyView('notes'); renderNotes(); }
   }
   function renderAll(markdown, title, source) {
     const sections = parseDevMapMarkdown(markdown);
@@ -998,6 +1073,13 @@ if (typeof document !== 'undefined') {
   $('mindHome').addEventListener('click', () => mindHome());
   $('mindNodes').addEventListener('click', event => {
     if (Date.now() < mindSuppressUntil) { event.preventDefault(); return; }
+    const noteBtn = event.target.closest('[data-mm-note]');
+    if (noteBtn) {
+      event.preventDefault();
+      event.stopPropagation();
+      openMindNoteEditor(noteBtn.getAttribute('data-mm-note'));
+      return;
+    }
     const toggle = event.target.closest('[data-mind-toggle]');
     if (toggle) {
       event.preventDefault();
@@ -1015,6 +1097,14 @@ if (typeof document !== 'undefined') {
       });
     }
   });
+  $('mindNodes').addEventListener('keydown', event => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const node = event.target.closest('[data-mm-row]');
+    if (node) { event.preventDefault(); node.click(); }
+  });
+  $('mindNoteText').addEventListener('input', updateMindNoteFromEditor);
+  $('mindNoteClose').addEventListener('click', () => closeMindNoteEditor(false));
+  $('mindNoteGoNotes').addEventListener('click', () => closeMindNoteEditor(true));
   const mindViewport = $('mindViewport');
   mindViewport.addEventListener('wheel', event => {
     if ($('view-mind').hidden) return;
@@ -1023,6 +1113,7 @@ if (typeof document !== 'undefined') {
   }, { passive: false });
   mindViewport.addEventListener('pointerdown', event => {
     if (event.button !== 0) return;
+    event.preventDefault();
     mindDrag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, baseX: state.mindView.x, baseY: state.mindView.y, moved: 0 };
     mindViewport.setPointerCapture(event.pointerId);
     mindViewport.classList.add('dragging');
