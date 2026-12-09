@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>远黛开发树</title>
+<style>
+:root { --bg:#16101a; --panel:#201726; --ink:#efe3ec; --muted:#a89aa6; --line:#3a2c3e; --accent:#e8a0c4; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.65 "Noto Serif SC","Songti SC",serif; }
+header { position:sticky; top:0; z-index:10; display:flex; gap:12px; align-items:center; padding:10px 22px; background:#1a1320cc; backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+header h1 { font-size:17px; margin:0; color:var(--accent); white-space:nowrap; }
+header input[type=search] { flex:0 1 280px; margin-left:auto; background:var(--panel); border:1px solid var(--line); color:var(--ink); border-radius:999px; padding:6px 14px; font-size:13px; outline:none; }
+header input[type=search]:focus { border-color:var(--accent); }
+.btn { background:var(--panel); border:1px solid var(--line); color:var(--ink); border-radius:8px; padding:5px 10px; font-size:13px; cursor:pointer; }
+.btn:hover { border-color:var(--accent); color:var(--accent); }
+main { padding:18px 22px 90px; max-width:1280px; margin:0 auto; }
+h1 { color:var(--accent); } h2 { border-bottom:1px solid var(--line); padding-bottom:6px; margin-top:34px; }
+blockquote { border-left:3px solid var(--accent); margin:0; padding:2px 14px; color:var(--muted); }
+code { background:#2a1f30; border:1px solid var(--line); border-radius:6px; padding:0 6px; font-size:13px; }
+hr { border:none; border-top:1px solid var(--line); margin:22px 0; }
+.canvas { overflow:hidden; position:relative; height:520px; background:var(--panel); border:1px solid var(--line); border-radius:14px; margin:14px 0; touch-action:none; cursor:grab; }
+.canvas.drag { cursor:grabbing; }
+.canvas .mermaid { transform-origin: 0 0; position:absolute; top:0; left:0; padding:20px; }
+.canvas .mermaid svg { max-width:none !important; }
+.legend { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 0; }
+.badge { display:inline-block; border-radius:999px; padding:1px 10px; font-size:12.5px; white-space:nowrap; border:1px solid transparent; }
+.badge.ok { color:#8ee0a8; border-color:#2f6b46; background:#12251a; }
+.badge.doing { color:#8ecbff; border-color:#2c4f73; background:#101f2d; }
+.badge.todo { color:#cfc3cf; border-color:#4a3f4e; background:#221a26; }
+.badge.hold { color:#ffd79a; border-color:#6b5632; background:#261c10; }
+.badge.seed { color:#b7e08e; border-color:#4a5c2c; background:#161f10; }
+.badge.cut { color:#ff9aa8; border-color:#6e303c; background:#251016; }
+.tbl-wrap { overflow-x:auto; margin:10px 0; border:1px solid var(--line); border-radius:12px; }
+table { border-collapse:collapse; width:100%; font-size:13.5px; }
+th,td { padding:7px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+thead th { background:#241b2c; color:var(--accent); font-weight:600; white-space:nowrap; }
+tbody tr:hover { background:#221a28; }
+.hit { outline:1px solid var(--accent); } tr.miss { display:none; }
+footer { color:var(--muted); font-size:12.5px; padding:0 22px 26px; max-width:1280px; margin:0 auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>远黛开发树</h1>
+  <div class="legend"><div class='legend'><span class="badge ok">✅ 已完成</span><span class="badge doing">🔄 进行中</span><span class="badge todo">⬜ 未开始</span><span class="badge hold">⏸ 等你决定</span><span class="badge seed">🌱 暂缓</span><span class="badge cut">🪓 废弃</span></div></div>
+  <input type="search" id="q" placeholder="搜索节点 / 证据（如：D-6、DEV_MAP、#403）…">
+  <button class="btn" id="z-in" title="放大">+</button>
+  <button class="btn" id="z-out" title="缩小">−</button>
+  <button class="btn" id="z-reset" title="复位（双击画布也行）">复位</button>
+  <button class="btn" id="z-fit" title="适应窗口">适应</button>
+</header>
+<main>
+<h1>开发树（DEV_MAP）</h1>
+<blockquote>一层一层展示各开发线的进度。<strong>树是索引和进度板，不是规格说明</strong>；细节进文档和 git log。</blockquote>
+<blockquote>本文件是模板骨架：填掉「主干分支」后直接可用；更新规则见文末。</blockquote>
+<p>图例：✅ 已完成　🔄 进行中　⬜ 未开始/排队　⏸ 搁置，等决定　🌱 暂缓（等数据/时机）　🪓 废弃（附日期+原因+复活方式）</p>
+<div class="canvas" id="canvas"><div class="mermaid" id="mermaid-root">flowchart TD
+    Root["<项目名><br/>一句话目标"]:::root --> A["A · 主线 1<br/>docs/<对应文档>"]
+    Root --> B["B · 主线 2"]
+    Root --> C["C · 主线 3"]
+    Root --> H["H · 仓库与文档"]
+    A --> A1["✅ 节点示例"]
+    B --> B1["🔄 节点示例"]
+    classDef root fill:#2b1b2b,stroke:#e8a0c4,color:#f7e6ef,stroke-width:2px;</div></div>
+<h2 id="a-1">A · 主线 1</h2>
+<div class="tbl-wrap"><table>
+<thead><tr>
+<th>节点</th>
+<th>状态</th>
+<th>证据 / 去向</th>
+</tr></thead><tbody>
+<tr><td>示例：某模块上线</td><td><span class="badge ok">✅</span></td><td><code>&lt;hash&gt;</code> / #PR；细节见 <code>docs/xxx.md</code></td></tr>
+<tr><td>示例：某实验结论未落地</td><td><span class="badge hold">⏸</span></td><td>等谁拍板 / 等什么数据</td></tr>
+</tbody></table></div>
+<h2 id="b-2">B · 主线 2</h2>
+<p>（同上）</p>
+<h2 id="h-">H · 仓库与文档</h2>
+<div class="tbl-wrap"><table>
+<thead><tr>
+<th>节点</th>
+<th>状态</th>
+<th>证据 / 去向</th>
+</tr></thead><tbody>
+<tr><td>DEV_MAP 上树 + 更新纪律进 AGENTS.md</td><td><span class="badge ok">✅</span></td><td>本文件的落地提交</td></tr>
+</tbody></table></div>
+<hr>
+<h2 id="-">怎么更新（纪律，违反=树会骗人）</h2>
+<p>1. <strong>同提交更新</strong>：完工/搁置/改方案/裁废，和改动在同一个提交里改对应节点状态。</p>
+<p>2. <strong>新开主线先挂节点</strong>（⬜），免得做完再打捞。</p>
+<p>3. <strong>废弃必须写三样</strong>：日期 + 一句原因 + 复活方式（<code>git revert &lt;hash&gt;</code> / 见 git 历史）。</p>
+<p>4. <strong>图例只有六种</strong>（✅ 🔄 ⬜ ⏸ 🌱 🪓）；要加图例先改本文件。</p>
+<p>5. <strong>树只放主干</strong>：节点名 ≤ 一行，证据写 hash / PR；超过 ~60 节点，把已完成叶子收进「已完成·历史」一节。</p>
+<p>6. <strong>回填一次</strong>：新仓库开树时从 <code>git log</code> 认一遍，之后只增量。</p>
+<h2 id="-">归档一条废弃路线（操作说明）</h2>
+<p>1. 零引用的原型/草图/候选图：直接删（git 历史可找回）。</p>
+<p>2. 文档：<code>git mv</code> 进 <code>docs/archive/&lt;年月&gt;/</code>，在 archive 索引加一行（原位置/原因/被谁取代）。</p>
+<p>3. 树：节点标 🪓 + 日期 + 复活方式。</p>
+<p>4. <code>git grep</code> 旧路径，链接改成新路径或「见 git 历史」。</p>
+</main>
+<footer>本页由 scripts/build_dev_map_html.py 于 2026-12-09 17:56 从 docs/DEV_MAP.md 生成，请改 md 后重跑脚本；mermaid 走 CDN，断网时图不显示但表格完整。</footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+mermaid.initialize({ startOnLoad: true, theme: "dark", securityLevel: "loose", flowchart: { htmlLabels: true } });
+const q = document.getElementById("q");
+q.addEventListener("input", () => {
+  const kw = q.value.trim().toLowerCase();
+  document.querySelectorAll(".tbl-wrap tbody tr").forEach(tr => {
+    const hit = !kw || tr.textContent.toLowerCase().includes(kw);
+    tr.classList.toggle("miss", !hit);
+    tr.classList.toggle("hit", !!kw && hit);
+  });
+});
+const canvas = document.getElementById("canvas");
+if (canvas) {
+  const inner = canvas.querySelector(".mermaid");
+  let s = 1, x = 20, y = 20, dragging = false, sx = 0, sy = 0;
+  const apply = () => { inner.style.transform = `translate(${x}px,${y}px) scale(${s})`; };
+  const zoomAt = (cx, cy, f) => { const ns = Math.min(3, Math.max(.25, s * f)); x = cx - (cx - x) * (ns / s); y = cy - (cy - y) * (ns / s); s = ns; apply(); };
+  canvas.addEventListener("wheel", e => { e.preventDefault(); const r = canvas.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, Math.pow(1.0015, -e.deltaY)); }, { passive: false });
+  canvas.addEventListener("pointerdown", e => { dragging = true; canvas.classList.add("drag"); sx = e.clientX - x; sy = e.clientY - y; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", e => { if (!dragging) return; x = e.clientX - sx; y = e.clientY - sy; apply(); });
+  const stop = () => { dragging = false; canvas.classList.remove("drag"); };
+  canvas.addEventListener("pointerup", stop); canvas.addEventListener("pointercancel", stop);
+  canvas.addEventListener("dblclick", () => { s = 1; x = 20; y = 20; apply(); });
+  document.getElementById("z-in").onclick = () => zoomAt(canvas.clientWidth / 2, canvas.clientHeight / 2, 1.25);
+  document.getElementById("z-out").onclick = () => zoomAt(canvas.clientWidth / 2, canvas.clientHeight / 2, 1 / 1.25);
+  document.getElementById("z-reset").onclick = () => { s = 1; x = 20; y = 20; apply(); };
+  document.getElementById("z-fit").onclick = () => {
+    const svg = inner.querySelector("svg"); if (!svg) return;
+    const w = svg.viewBox.baseVal.width || svg.getBoundingClientRect().width, h = svg.viewBox.baseVal.height || svg.getBoundingClientRect().height;
+    s = Math.min(canvas.clientWidth / (w + 80), canvas.clientHeight / (h + 80), 1.5); x = 30; y = 20; apply();
+  };
+}
+</script>
+</body>
+</html>
