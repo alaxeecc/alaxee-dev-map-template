@@ -74,6 +74,24 @@ main { padding:22px; max-width:1560px; margin:0 auto; }
 .audit-card a:hover { color:var(--accent); }
 .audit-none { color:var(--muted); list-style:none; margin-left:-18px; }
 .audit-more { color:var(--muted); }
+.card-note { display:block; margin-top:6px; padding:5px 7px; border-radius:10px; background:#2a2112; border:1px solid #6b5632; color:#ffd79a; font-size:11.5px; line-height:1.45; max-height:4.2em; overflow:hidden; }
+.table-note { display:block; margin-top:6px; color:#ffd79a; font-size:12px; line-height:1.45; }
+.notes-panel { max-width:1280px; }
+.notes-toolbar { display:flex; justify-content:space-between; gap:14px; align-items:flex-start; border:1px solid var(--line); background:var(--panel); border-radius:18px; padding:16px; }
+.notes-toolbar h2 { margin:0 0 6px; color:var(--accent); }
+.notes-toolbar p { margin:0; color:var(--muted); }
+.notes-actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+.notes-status { margin:10px 0; color:var(--muted); font-size:12.5px; }
+.notes-unmatched { margin:10px 0; padding:10px 12px; border:1px dashed #6b5632; color:var(--hold); border-radius:12px; background:#261c10; white-space:pre-wrap; }
+.notes-list { display:flex; flex-direction:column; gap:10px; }
+.note-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(280px, 430px); gap:12px; padding:12px; border:1px solid var(--line); border-radius:14px; background:var(--panel-2); }
+.note-main { min-width:0; }
+.note-main b { display:block; line-height:1.5; }
+.note-main small { display:block; color:var(--muted); margin-top:5px; line-height:1.45; max-height:4.2em; overflow:hidden; }
+.note-input { width:100%; min-height:58px; resize:vertical; background:#1a1420; border:1px solid var(--line); color:var(--ink); border-radius:12px; padding:10px; font:inherit; outline:none; }
+.note-input:focus { border-color:var(--accent); }
+.note-input.has-note { border-color:#6b5632; background:#241c12; }
+@media (max-width:900px) { .notes-toolbar { flex-direction:column; } .notes-actions { justify-content:flex-start; } .note-row { grid-template-columns:1fr; } }
 .view-tabs { display:flex; gap:8px; flex-wrap:wrap; margin:18px 0 12px; position:sticky; top:103px; z-index:8; padding:8px; background:#1a1320d9; backdrop-filter:blur(10px); border:1px solid var(--line); border-radius:14px; }
 .view-tab { background:transparent; border:1px solid transparent; color:var(--muted); border-radius:10px; padding:8px 14px; font:inherit; cursor:pointer; }
 .view-tab:hover { color:var(--ink); background:#241a2a; }
@@ -91,6 +109,7 @@ main { padding:22px; max-width:1560px; margin:0 auto; }
 .card-meta { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; }
 .card-meta em { font-style:normal; color:var(--muted); font-size:12px; border:1px solid var(--line); border-radius:6px; padding:0 6px; }
 .card-ev { display:block; color:var(--muted); font-size:11.5px; line-height:1.5; margin-top:6px; max-height:4.5em; overflow:hidden; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 .badge { display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:1px 10px; font-size:12.5px; white-space:nowrap; border:1px solid transparent; }
 .badge.ok { color:var(--ok); border-color:#2f6b46; background:#12251a; } .badge.doing { color:var(--doing); border-color:#2c4f73; background:#101f2d; } .badge.todo { color:var(--todo); border-color:#4a3f4e; background:#221a26; } .badge.hold { color:var(--hold); border-color:#6b5632; background:#261c10; } .badge.seed { color:var(--seed); border-color:#4a5c2c; background:#161f10; } .badge.cut { color:var(--cut); border-color:#6e303c; background:#251016; }
 .lane-empty { color:var(--muted); text-align:center; padding:22px 8px; font-size:12.5px; border:1px dashed var(--line); border-radius:12px; }
@@ -232,17 +251,21 @@ footer { color:var(--muted); font-size:12.5px; padding:10px 22px 28px; max-width
       <button class="view-tab" data-view="mind" role="tab" aria-selected="false">脑图（可缩放）</button>
       <button class="view-tab" data-view="tree" role="tab" aria-selected="false">开发线折叠图</button>
       <button class="view-tab" data-view="table" role="tab" aria-selected="false">证据总表</button>
+      <button class="view-tab" data-view="notes" role="tab" aria-selected="false">✎ 主人备注</button>
     </div>
     <section id="view-board" class="view view-board" role="tabpanel"><div class="board" id="board"></div></section>
     <section id="view-mind" class="view view-mind" role="tabpanel" hidden>
       <div class="mind-stage">
         <div class="mind-toolbar">
+          <button class="btn" id="mindExpandOpen" type="button">展开未收口线</button>
+          <button class="btn" id="mindExpandHold" type="button">展开等你定线</button>
+          <button class="btn" id="mindHome" type="button">回到根</button>
           <button class="btn" id="mindZoomOut" type="button">缩小</button>
           <button class="btn" id="mindZoomIn" type="button">放大</button>
           <button class="btn" id="mindFit" type="button">适应屏幕</button>
           <button class="btn" id="mindExpandAll" type="button">全部展开</button>
           <button class="btn" id="mindCollapseAll" type="button">全部折叠</button>
-          <span class="mind-hint">滚轮缩放 · 拖拽平移 · 点开发线折叠/展开</span>
+          <span class="mind-hint">默认只展开未收口线 · 点任意开发线展开/收起 · 滚轮缩放 · 拖拽平移</span>
         </div>
         <div class="mind-viewport" id="mindViewport" aria-label="开发树脑图，可滚轮缩放和拖拽平移">
           <div class="mind-canvas" id="mindCanvas">
@@ -255,6 +278,24 @@ footer { color:var(--muted); font-size:12.5px; padding:10px 22px 28px; max-width
     </section>
     <section id="view-tree" class="view view-tree" role="tabpanel" hidden><div class="mind-wrap"><div class="mind-root"><span>根</span><b id="mindRootName">开发树</b><small>状态没有混在一起：先看状态，再看线</small></div><div class="mind-branches" id="branches"></div></div></section>
     <section id="view-table" class="view view-table" role="tabpanel" hidden><div class="detail-content" id="detailTable"></div></section>
+    <section id="view-notes" class="view view-notes" role="tabpanel" hidden>
+      <div class="notes-panel">
+        <div class="notes-toolbar">
+          <div>
+            <h2>✎ 主人备注</h2>
+            <p>只写你的想法/优先级/禁区；保存后会进 <code>docs/DEV_MAP.md</code> 的 <code>## ✎ 主人备注</code>，下次远黛工作会先读这里。</p>
+          </div>
+          <div class="notes-actions">
+            <button class="btn primary" id="saveNotesBtn" type="button">写回本机 DEV_MAP.md</button>
+            <button class="btn" id="downloadNotesBtn" type="button">下载带备注的 DEV_MAP.md</button>
+            <button class="btn" id="copyNotesBtn" type="button">复制到剪贴板</button>
+          </div>
+        </div>
+        <div class="notes-status" id="notesStatus">没有未保存改动</div>
+        <div class="notes-unmatched" id="notesUnmatched" hidden></div>
+        <div class="notes-list" id="notesList"></div>
+      </div>
+    </section>
   </section>
 </main>
 <footer>单文件开发树查看器 · 读取 <code>docs/DEV_MAP.md</code> · 不依赖网络、框架、外部图片；远程读取仅访问 GitHub。</footer>
@@ -310,17 +351,78 @@ function rowMeta(r) {
     weak: weakEvidence(evidence) ? '1' : '0'
   };
 }
+function isNotesHeading(line) {
+  return /^##\s*(?:✎|📝|✏️)?\s*(?:主人)?\s*备注/.test(String(line || '').trim());
+}
+function splitDevMap(markdown) {
+  const base = [], notes = [];
+  let inNotes = false;
+  for (const line of String(markdown || '').split(/\r?\n/)) {
+    if (/^##\s+/.test(line.trim())) inNotes = isNotesHeading(line);
+    if (inNotes) notes.push(line); else base.push(line);
+  }
+  return { base: base.join('\n'), notes: notes.join('\n') };
+}
+function splitUnescapedPipe(line) {
+  const s = String(line || '').trim().replace(/^\|/, '').replace(/\|$/, '');
+  const parts = [];
+  let cur = '';
+  for (let i = 0; i < s.length; i += 1) {
+    const ch = s[i];
+    if (ch === '\\' && s[i + 1] === '|') { cur += '|'; i += 1; continue; }
+    if (ch === '|') { parts.push(cur); cur = ''; continue; }
+    cur += ch;
+  }
+  parts.push(cur);
+  return parts.map(part => part.replace(/<br\s*\/?>/gi, '\n').trim());
+}
+function parseOwnerNotes(markdown) {
+  const { notes } = splitDevMap(markdown);
+  const rows = String(notes || '').split(/\r?\n/).filter(line => line.trim().startsWith('|')).map(splitUnescapedPipe);
+  if (!rows.length) return [];
+  const head = rows[0];
+  const body = (head.length >= 2 && (head[0].includes('节点') || head[1].includes('备注'))) ? rows.slice(1) : rows;
+  return body
+    .filter(row => row.length >= 2 && row.join('').replace(/[|\-:\s]/g, ''))
+    .map(row => ({ key: row[0].trim(), note: row.slice(1).join('|').trim() }))
+    .filter(entry => entry.key || entry.note);
+}
+function normalizeNoteKey(value) {
+  return plainCell(value).toLowerCase().replace(/\s+/g, ' ').trim();
+}
+function attachOwnerNotes(sections, notes) {
+  const used = new Set();
+  for (const sec of sections) {
+    for (const item of sec.items) {
+      const full = normalizeNoteKey(`${sec.key} · ${item.node}`);
+      const justNode = normalizeNoteKey(item.node);
+      let note = '';
+      for (const entry of notes) {
+        const key = normalizeNoteKey(entry.key);
+        if (!key || used.has(entry)) continue;
+        if (full.includes(key) || justNode.includes(key) || key.includes(full)) { note = entry.note; used.add(entry); break; }
+      }
+      item.note = note;
+      if (note) item.search = `${item.search} ${plainCell(note).toLowerCase()}`;
+    }
+  }
+  return notes.filter(entry => !used.has(entry));
+}
+function escapeCell(value) {
+  return String(value ?? '').replace(/\r?\n/g, ' ').replace(/\|/g, '\\|').trim();
+}
 function parseDevMapMarkdown(markdown) {
+  const { base } = splitDevMap(markdown);
   const sections = [];
   let current = null, table = [], rowId = 0;
   const flush = () => {
     for (const r of tableBody(table)) {
       rowId += 1;
-      if (current) current.items.push({ id: rowId, ...rowMeta(r) });
+      if (current) current.items.push({ id: rowId, note: '', ...rowMeta(r) });
     }
     table = [];
   };
-  for (const line of String(markdown || '').split(/\r?\n/)) {
+  for (const line of String(base || '').split(/\r?\n/)) {
     if (line.trim().startsWith('|')) { table.push(splitTable(line)); continue; }
     flush();
     const heading = /^##\s+(.+)$/.exec(line);
@@ -334,7 +436,36 @@ function parseDevMapMarkdown(markdown) {
     }
   }
   flush();
+  sections.unmatched = attachOwnerNotes(sections, parseOwnerNotes(markdown));
   return sections;
+}
+function serializeDevMapWithNotes(markdown, sections, preserveUnmatched) {
+  const parsedSections = sections || parseDevMapMarkdown(markdown);
+  const { base } = splitDevMap(markdown);
+  const entries = [];
+  for (const sec of parsedSections) {
+    for (const item of sec.items) {
+      const note = String(item.note || '').trim();
+      if (note) entries.push({ key: `${sec.key} · ${plainCell(item.node)}`, note });
+    }
+  }
+  const unmatched = preserveUnmatched || parsedSections.unmatched || parseOwnerNotes(markdown);
+  for (const entry of unmatched || []) {
+    if (!entries.some(existing => normalizeNoteKey(existing.key) === normalizeNoteKey(entry.key))) {
+      entries.push({ key: entry.key, note: entry.note });
+    }
+  }
+  const lines = [
+    '## ✎ 主人备注',
+    '',
+    '> 给 Agent 看的主观判断：只写想法、优先级、禁区；不代替 DEV_MAP 里的证据。程序按“开发线 + 节点”匹配，写满节点原文最稳。',
+    '| 节点（含开发线前缀） | 备注 |',
+    '|---|---|'
+  ];
+  for (const entry of entries) {
+    lines.push(`| ${escapeCell(entry.key)} | ${escapeCell(entry.note)} |`);
+  }
+  return `${base.replace(/\s+$/, '')}\n\n${lines.join('\n')}\n`;
 }
 function summarize(sections) {
   const flat = [];
@@ -432,12 +563,12 @@ async function listAccessibleRepos(token) {
   }));
 }
 if (typeof module !== 'undefined') {
-  module.exports = { parseDevMapMarkdown, normalizeGitHubInput, summarize, fetchRemoteMarkdown, listAccessibleRepos };
+  module.exports = { parseDevMapMarkdown, parseOwnerNotes, serializeDevMapWithNotes, splitDevMap, normalizeGitHubInput, summarize, fetchRemoteMarkdown, listAccessibleRepos };
 }
 
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
-  const state = { source: '', title: '', markdown: '', sections: [], fileHandle: null, mindExpanded: null, mindView: { x: 40, y: 60, scale: 1, width: 1400, height: 900 } };
+  const state = { source: '', title: '', markdown: '', sections: [], fileHandle: null, mindExpanded: null, notesDirty: false, mindView: { x: 40, y: 60, scale: 1, width: 1400, height: 900 } };
   const connect = $('connect'), viewer = $('viewer'), loading = $('loading');
   const repoBadge = $('repoBadge'), search = $('search');
   const onlyOpen = $('onlyOpen'), onlyOwner = $('onlyOwner'), onlyWeak = $('onlyWeak');
@@ -545,7 +676,21 @@ if (typeof document !== 'undefined') {
     }).filter(Boolean).join(' · ') || '空';
   }
   const MIND = { ROOT_W: 230, ROOT_H: 160, SEC_W: 245, SEC_H: 78, ITEM_W: 390, ITEM_H: 78, GAP: 14, SECTION_STEP: 34, X_ROOT: 40, X_SEC: 360, X_ITEM: 720 };
+  const MIND_EXPANDED_KEY = 'dev-map-viewer-mind-expanded';
   let mindDrag = null, mindSuppressUntil = 0;
+  function loadMindExpanded() {
+    try { const raw = localStorage.getItem(MIND_EXPANDED_KEY); if (raw === null) return null; const parsed = JSON.parse(raw); return Array.isArray(parsed) ? parsed.map(String) : null; } catch (_) { return null; }
+  }
+  function storeMindExpanded(set) {
+    try { localStorage.setItem(MIND_EXPANDED_KEY, JSON.stringify([...set])); } catch (_) { /* localStorage 满/被禁时就不记 */ }
+  }
+  function defaultMindExpanded(sections) {
+    const set = new Set();
+    for (const sec of sections || []) {
+      if ((sec.items || []).some(item => item.stateGroup === 'open')) set.add(sec.key);
+    }
+    return set;
+  }
   function mindExpandedSet() {
     if (!state.mindExpanded) state.mindExpanded = new Set();
     return state.mindExpanded;
@@ -609,10 +754,10 @@ if (typeof document !== 'undefined') {
       if (node.type === 'section') {
         const sec = node.sec;
         const counts = mindStatusLine(sec.items);
-        return `<button class="mm-node mm-section" type="button" data-mind-toggle="${escapeHtml(sec.key)}" style="left:${node.x}px;top:${node.y}px" aria-expanded="${node.isOpen}"><span class="mm-key">${escapeHtml(sec.key)} · ${node.isOpen ? '收起' : '展开'}</span><b>${inlineMarkdown(sec.name)}</b><span class="section-meta"><span>${escapeHtml(counts)}</span><span>${sec.items.length} 件</span></span></button>`;
+        return `<button class="mm-node mm-section" type="button" data-mind-toggle="${escapeHtml(sec.key)}" style="left:${node.x}px;top:${node.y}px" aria-expanded="${node.isOpen}" title="点一下 ${node.isOpen ? '收起' : '展开'} 这一线"><span class="mm-key">${node.isOpen ? '▾' : '▸'} ${escapeHtml(sec.key)}</span><b>${inlineMarkdown(sec.name)}</b><span class="section-meta"><span>${escapeHtml(counts)}</span><span>${sec.items.length} 件</span></span></button>`;
       }
       const item = node.item, sec = node.sec;
-      return `<a class="mm-node mm-item ${item.cls}" href="#row-${item.id}" data-mm-row="${item.id}" style="left:${node.x}px;top:${node.y}px"><span class="mm-topline"><span class="mm-key">${escapeHtml(sec.key)}</span><span class="mm-status">${escapeHtml(item.status)}</span></span><b>${inlineMarkdown(item.node)}</b><small>${inlineMarkdown(item.evidence)}</small></a>`;
+      return `<a class="mm-node mm-item ${item.cls}" href="#row-${item.id}" data-mm-row="${item.id}" style="left:${node.x}px;top:${node.y}px" title="${item.note ? escapeHtml('✎ ' + item.note) : escapeHtml(item.evidence)}"><span class="mm-topline"><span class="mm-key">${escapeHtml(sec.key)}</span><span class="mm-status">${escapeHtml(item.status)}</span></span><b>${inlineMarkdown(item.node)}</b><small>${item.note ? '✎ ' + inlineMarkdown(item.note) : inlineMarkdown(item.evidence)}</small></a>`;
     }).join('');
     applyMindTransform();
   }
@@ -648,22 +793,130 @@ if (typeof document !== 'undefined') {
   function mindToggleSection(key) {
     const expanded = mindExpandedSet();
     if (expanded.has(key)) expanded.delete(key); else expanded.add(key);
+    storeMindExpanded(expanded);
     drawMindMap();
   }
   function mindSetAll(expand) {
     state.mindExpanded = expand ? new Set((state.sections || []).map(sec => sec.key)) : new Set();
+    storeMindExpanded(state.mindExpanded);
     drawMindMap();
     if (expand) mindFit();
+  }
+  function mindExpandMatching(predicate) {
+    state.mindExpanded = new Set((state.sections || []).filter(sec => (sec.items || []).some(predicate)).map(sec => sec.key));
+    storeMindExpanded(state.mindExpanded);
+    drawMindMap();
+    mindFit();
+  }
+  function mindHome() {
+    const viewport = $('mindViewport'); if (!viewport) return;
+    const layout = layoutMindMap();
+    const root = layout.nodes.find(node => node.type === 'root') || { y: 0, h: MIND.ROOT_H };
+    const v = state.mindView;
+    v.scale = Math.min(1, Math.max(0.5, (viewport.clientWidth || 900) / (layout.width + 260)));
+    v.x = 70;
+    v.y = Math.round((viewport.clientHeight || 560) / 2 - (root.y + root.h / 2) * v.scale);
+    applyMindTransform();
   }
   function renderMindMap() {
     mindExpandedSet();
     drawMindMap();
   }
+  function noteItemKey(sec, item) {
+    return `${sec.key} · ${plainCell(item.node)}`;
+  }
+  function renderNotes() {
+    const list = $('notesList');
+    if (!list) return;
+    const sections = state.sections || [];
+    const unmatched = sections.unmatched || [];
+    const unmatchedBox = $('notesUnmatched');
+    if (unmatched.length) {
+      unmatchedBox.hidden = false;
+      unmatchedBox.textContent = `文件里有 ${unmatched.length} 条备注没匹配到任何节点：\n` + unmatched.map(entry => `- ${entry.key} → ${entry.note}`).join('\n') + '\n写回时会保留它们；想让它们匹配，请把“节点”列改成 开发线 + 节点原文。';
+    } else {
+      unmatchedBox.hidden = true;
+      unmatchedBox.textContent = '';
+    }
+    $('notesStatus').textContent = state.notesDirty ? '有未保存改动（写回/下载/复制才会进 DEV_MAP.md）' : '没有未保存改动';
+    list.innerHTML = sections.map(sec => sec.items.map(item => `<div class="note-row" data-note-section="${escapeHtml(sec.key)}" data-note-id="${item.id}" data-search="${escapeHtml((sec.key + ' ' + item.search).toLowerCase())}" data-state-group="${item.stateGroup}" data-wait-owner="${item.waitOwner}" data-weak="${item.weak}"><div class="note-main"><span class="mm-key">${escapeHtml(sec.key)} · ${escapeHtml(item.status)}</span><b>${inlineMarkdown(item.node)}</b><small>${inlineMarkdown(item.evidence)}</small></div><label><span class="sr-only">备注</span><textarea class="note-input ${item.note ? 'has-note' : ''}" placeholder="写你的想法 / 优先级 / 禁区…">${escapeHtml(item.note || '')}</textarea></label></div>`).join('')).join('');
+    list.querySelectorAll('textarea.note-input').forEach(area => area.addEventListener('input', () => updateNoteFromTextarea(area)));
+  }
+  function updateNoteFromTextarea(area) {
+    const row = area.closest('.note-row');
+    if (!row) return;
+    const sec = (state.sections || []).find(section => section.key === row.getAttribute('data-note-section'));
+    const item = sec && sec.items.find(entry => String(entry.id) === row.getAttribute('data-note-id'));
+    if (!item) return;
+    item.note = area.value;
+    area.classList.toggle('has-note', !!area.value.trim());
+    state.notesDirty = true;
+    $('notesStatus').textContent = '有未保存改动（写回/下载/复制才会进 DEV_MAP.md）';
+  }
+  function serializedWithNotes() {
+    return serializeDevMapWithNotes(state.markdown || '', state.sections || [], (state.sections && state.sections.unmatched) || []);
+  }
+  async function writeNotesBack() {
+    const status = $('notesStatus');
+    if (!state.fileHandle) {
+      status.textContent = '当前来源不是你记住的本机文件；用“下载带备注的 DEV_MAP.md”或“复制到剪贴板”，再替换到仓库里的 docs/DEV_MAP.md。';
+      return;
+    }
+    try {
+      const current = await (await state.fileHandle.getFile()).text();
+      if (current !== state.markdown) {
+        status.textContent = '文件在你打开后被改过；先点“刷新”读最新再保存，避免覆盖。';
+        return;
+      }
+      const options = { mode: 'readwrite' };
+      let perm = await state.fileHandle.queryPermission(options);
+      if (perm !== 'granted') perm = await state.fileHandle.requestPermission(options);
+      if (perm !== 'granted') throw new Error('浏览器没有授予写入这个文件的权限。');
+      const newText = serializedWithNotes();
+      const writable = await state.fileHandle.createWritable();
+      await writable.write(newText);
+      await writable.close();
+      state.markdown = newText;
+      state.notesDirty = false;
+      await loadMarkdown(newText, state.title, state.source);
+      $('notesStatus').textContent = '已写回 docs/DEV_MAP.md；下次远黛工作直接能看到这些备注。';
+    } catch (e) {
+      status.textContent = `写回失败：${String(e.message || e)}`;
+    }
+  }
+  function downloadNotes() {
+    const blob = new Blob([serializedWithNotes()], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'DEV_MAP.md';
+    a.click();
+    URL.revokeObjectURL(url);
+    state.notesDirty = false;
+    $('notesStatus').textContent = '已下载带备注的 DEV_MAP.md；放回仓库并提交即可。';
+    renderNotes();
+  }
+  async function copyNotes() {
+    const text = serializedWithNotes();
+    try {
+      await navigator.clipboard.writeText(text);
+      state.notesDirty = false;
+      $('notesStatus').textContent = '已复制带备注的 DEV_MAP.md 全文到剪贴板。';
+    } catch (_) {
+      $('notesStatus').textContent = '浏览器不让写剪贴板；改用“下载带备注的 DEV_MAP.md”。';
+    }
+    renderNotes();
+  }
   function renderAll(markdown, title, source) {
     const sections = parseDevMapMarkdown(markdown);
     const s = summarize(sections);
-    state.markdown = markdown; state.sections = sections; state.title = title; state.source = source; if (!state.mindExpanded) state.mindExpanded = new Set();
+    state.markdown = markdown; state.sections = sections; state.title = title; state.source = source;
+    if (state.mindExpanded == null) {
+      const saved = loadMindExpanded();
+      state.mindExpanded = saved ? new Set(saved) : defaultMindExpanded(sections);
+    }
     renderMindMap();
+    renderNotes();
     $('repoTitle').textContent = '开发树总览';
     $('repoSummary').innerHTML = `来源 <code>${escapeHtml(title)}</code> · 有效计划 <b>${s.active}</b> 件 · 已完成 <b>${s.done}</b> 件；🪓 废案 ${s.cut} 件保留用于防重复提。`;
     $('mindRootName').textContent = title.split(' · ')[0] || '开发树';
@@ -682,14 +935,14 @@ if (typeof document !== 'undefined') {
     $('auditWeakCount').textContent = weakItems.length; $('auditWeakList').innerHTML = auditList(weakItems);
     $('board').innerHTML = STATUS_META.map(m => {
       const items = s.flat.filter(i => i.cls === m.cls);
-      const cards = items.map(i => `<a class="item-card ${i.cls}" href="#row-${i.id}" data-search="${escapeHtml((i.section + ' ' + i.search).toLowerCase())}" data-state-group="${i.stateGroup}" data-wait-owner="${i.waitOwner}" data-weak="${i.weak}"><span class="card-meta"><em>${escapeHtml(i.section)}</em>${badgeHtml(i.status)}</span><b>${inlineMarkdown(i.node)}</b><span class="card-ev">${inlineMarkdown(i.evidence)}</span></a>`).join('');
+      const cards = items.map(i => `<a class="item-card ${i.cls}" href="#row-${i.id}" data-search="${escapeHtml((i.section + ' ' + i.search).toLowerCase())}" data-state-group="${i.stateGroup}" data-wait-owner="${i.waitOwner}" data-weak="${i.weak}"><span class="card-meta"><em>${escapeHtml(i.section)}</em>${badgeHtml(i.status)}</span><b>${inlineMarkdown(i.node)}</b><span class="card-ev">${inlineMarkdown(i.evidence)}</span>${i.note ? `<span class="card-note">✎ ${inlineMarkdown(i.note)}</span>` : ''}</a>`).join('');
       return `<section class="lane lane-${m.cls}" data-status="${m.cls}"><header><span class="badge ${m.cls}">${m.emoji} ${escapeHtml(m.label)}</span><b>${items.length}</b></header><div class="lane-items">${cards || '<div class="lane-empty">这一栏是空的</div>'}</div></section>`;
     }).join('');
     $('branches').innerHTML = sections.map(sec => {
       const children = sec.items.map(item => `<a class="tree-node ${item.cls}" href="#row-${item.id}" data-search="${escapeHtml((sec.key + ' ' + sec.name + ' ' + item.search).toLowerCase())}" data-state-group="${item.stateGroup}" data-wait-owner="${item.waitOwner}" data-weak="${item.weak}"><span class="tree-emoji">${META_BY_CLASS[item.cls].emoji}</span><span class="tree-main"><b>${inlineMarkdown(item.node)}</b><small>${inlineMarkdown(item.evidence)}</small></span></a>`).join('');
       return `<details class="section-node" open><summary><span class="section-key">${escapeHtml(sec.key)}</span><span class="section-name">${inlineMarkdown(sec.name)}</span><span class="section-counts">${escapeHtml(countsText(sec.items))}</span></summary><div class="tree-children">${children || '<div class="lane-empty">这一线还没有节点</div>'}</div></details>`;
     }).join('');
-    $('detailTable').innerHTML = sections.map(sec => `<h2 id="sec-${escapeHtml(sec.key)}">${inlineMarkdown(sec.heading)}</h2><div class="tbl-wrap"><table><thead><tr><th>节点</th><th>状态</th><th>证据 / 去向</th></tr></thead><tbody>${sec.items.map(item => `<tr id="row-${item.id}" data-search="${escapeHtml(item.search)}" data-state-group="${item.stateGroup}" data-wait-owner="${item.waitOwner}" data-weak="${item.weak}"><td>${inlineMarkdown(item.node)}</td><td>${badgeHtml(item.status)}</td><td>${inlineMarkdown(item.evidence)}</td></tr>`).join('')}</tbody></table></div>`).join('');
+    $('detailTable').innerHTML = sections.map(sec => `<h2 id="sec-${escapeHtml(sec.key)}">${inlineMarkdown(sec.heading)}</h2><div class="tbl-wrap"><table><thead><tr><th>节点</th><th>状态</th><th>证据 / 去向</th></tr></thead><tbody>${sec.items.map(item => `<tr id="row-${item.id}" data-search="${escapeHtml(item.search)}" data-state-group="${item.stateGroup}" data-wait-owner="${item.waitOwner}" data-weak="${item.weak}"><td>${inlineMarkdown(item.node)}</td><td>${badgeHtml(item.status)}</td><td>${inlineMarkdown(item.evidence)}${item.note ? `<span class="table-note">✎ ${inlineMarkdown(item.note)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`).join('');
     repoBadge.textContent = `${title} · 上次读取 ${new Date().toLocaleTimeString()}`;
     connect.hidden = true; loading.hidden = true; viewer.hidden = false;
     applyFilters();
@@ -731,12 +984,18 @@ if (typeof document !== 'undefined') {
       lane.classList.toggle('lane-filtered-empty', ![...lane.querySelectorAll('.item-card')].some(c => !c.classList.contains('miss')));
     });
   }
+  $('saveNotesBtn').addEventListener('click', () => { writeNotesBack(); });
+  $('downloadNotesBtn').addEventListener('click', () => { downloadNotes(); });
+  $('copyNotesBtn').addEventListener('click', () => { copyNotes(); });
   document.querySelectorAll('.view-tab').forEach(btn => btn.addEventListener('click', () => { applyView(btn.dataset.view); if (btn.dataset.view === 'mind') { requestAnimationFrame(mindFit); } }));
   $('mindZoomIn').addEventListener('click', () => mindZoomCenter(1.25));
   $('mindZoomOut').addEventListener('click', () => mindZoomCenter(0.8));
   $('mindFit').addEventListener('click', () => mindFit());
   $('mindExpandAll').addEventListener('click', () => mindSetAll(true));
   $('mindCollapseAll').addEventListener('click', () => mindSetAll(false));
+  $('mindExpandOpen').addEventListener('click', () => mindExpandMatching(item => item.stateGroup === 'open'));
+  $('mindExpandHold').addEventListener('click', () => mindExpandMatching(item => item.cls === 'hold'));
+  $('mindHome').addEventListener('click', () => mindHome());
   $('mindNodes').addEventListener('click', event => {
     if (Date.now() < mindSuppressUntil) { event.preventDefault(); return; }
     const toggle = event.target.closest('[data-mind-toggle]');
