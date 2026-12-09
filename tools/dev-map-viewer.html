@@ -38,6 +38,11 @@ main { padding:22px; max-width:1560px; margin:0 auto; }
 .repo-form label { display:flex; flex-direction:column; gap:6px; color:var(--muted); font-size:13px; }
 .repo-form input[type=text],.repo-form input[type=password] { width:100%; background:#1a1420; border:1px solid var(--line); color:var(--ink); border-radius:12px; padding:11px 12px; font:inherit; outline:none; }
 .repo-form input:focus { border-color:var(--accent); }
+.repo-form select { width:100%; background:#1a1420; border:1px solid var(--line); color:var(--ink); border-radius:12px; padding:11px 12px; font:inherit; outline:none; }
+.repo-form select:focus { border-color:var(--accent); }
+.token-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:-4px; }
+.token-actions .btn { font-size:12.5px; padding:6px 10px; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
+.repo-choice[hidden] { display:none; }
 .remember { flex-direction:row !important; align-items:center; }
 .remember input { accent-color:var(--accent); }
 .form-hint { margin:-6px 0 0; color:var(--muted); font-size:11.5px; line-height:1.5; }
@@ -132,15 +137,15 @@ footer { color:var(--muted); font-size:12.5px; padding:10px 22px 28px; max-width
 <main>
   <section id="connect" class="connect">
     <div class="connect-hero">
-      <h1>连接任何仓库，直接看它的开发树</h1>
-      <p>不依赖远黛工作区、不依赖本仓库预览。拖入一个 <code>DEV_MAP.md</code>，或粘一个 GitHub 仓库地址，就能按状态分栏查看。</p>
+      <h1>直接看仓库里的 DEV_MAP.md，而且会读最新</h1>
+      <p><strong>拖入的是静态副本，不会自动更新。</strong>要实时更新：一次选中你本机仓库里的 <code>docs/DEV_MAP.md</code>（浏览器记住文件句柄），或用只读 token 直连 GitHub；以后打开自动读最新。</p>
     </div>
     <div class="connect-grid">
       <label class="drop" id="dropZone" for="fileInput">
         <input id="fileInput" type="file" accept=".md,text/markdown,text/plain" hidden>
-        <strong>拖入 DEV_MAP.md</strong>
-        <span>或者点击这里，选择本地仓库里的 docs/DEV_MAP.md</span>
-        <button class="btn drop-action" id="pickFileBtn" type="button">选择并记住这个 DEV_MAP.md（下次一点就开）</button>
+        <strong>临时拖入 DEV_MAP.md（不自动更新）</strong>
+        <span>只适合看一眼；要看仓库最新内容，点下面的按钮选中本仓 <code>docs/DEV_MAP.md</code></span>
+        <button class="btn drop-action" id="pickFileBtn" type="button">一次选中并记住仓库里的 docs/DEV_MAP.md（以后自动读最新）</button>
       </label>
       <form id="repoForm" class="repo-form">
         <label>GitHub 仓库 / 文件链接
@@ -148,6 +153,14 @@ footer { color:var(--muted); font-size:12.5px; padding:10px 22px 28px; max-width
         </label>
         <label>GitHub token（私有仓必填；公共仓不用）
           <input id="tokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="只读 Contents 权限；公共仓库不用填">
+        </label>
+        <div class="token-actions">
+          <a class="btn" id="tokenTemplateLink" href="https://github.com/settings/personal-access-tokens/new?name=dev-map-viewer&description=Read%20DEV_MAP.md%20for%20dev-map-viewer&expires_in=90&metadata=read&contents=read" target="_blank" rel="noreferrer">一键打开 token 表单（已预填只读）</a>
+          <button class="btn" id="listReposBtn" type="button">读取我的仓库列表</button>
+        </div>
+        <p class="form-hint" id="tokenTemplateHint">点上面按钮会打开 GitHub 的新 token 页面：只预填名字、说明、90 天过期和 Metadata/Contents 只读；你仍要在 GitHub 页面点生成并复制 token——任何网页都不能替你创建 token。粘贴后点“读取我的仓库列表”，不用再手写 owner/repo。</p>
+        <label class="repo-choice" id="repoChoiceWrap" hidden>从你的仓库里选
+          <select id="repoSelect"><option value="">先点“读取我的仓库列表”</option></select>
         </label>
         <p class="form-hint">连不上自己的仓库还 404？先确认它是不是私有仓：私有仓不填 token 一律 404。你也可以不用 token，改用左边“选择并记住这个 DEV_MAP.md”。</p>
         <label class="remember"><input type="checkbox" id="rememberToken"> 在此设备记住 token（只存在浏览器 localStorage）</label>
@@ -160,7 +173,7 @@ footer { color:var(--muted); font-size:12.5px; padding:10px 22px 28px; max-width
       <button class="btn primary" id="openLastLocalBtn" type="button">一点打开最新内容</button>
       <button class="btn" id="forgetLocalBtn" type="button">忘记</button>
     </div>
-    <p class="privacy">隐私：公共仓库不需要 token；token 只用于向 GitHub 读取文件，不会写进仓库、不会发送到别处。远程读取失败时，直接用本地文件入口最稳。</p>
+    <p class="privacy">实时性：拖入/普通选择只读一份副本，不会自动更新；“记住仓库里的 docs/DEV_MAP.md”记住的是本机文件句柄，GitHub Desktop 一拉最新，下次打开就是最新；私有 GitHub 直连仍需只读 token。token 只用于向 GitHub 读取文件，不会写进仓库、不会发送到别处。</p>
     <div id="connectError" class="error" hidden></div>
   </section>
 
@@ -357,8 +370,20 @@ async function fetchRemoteMarkdown(input, token) {
   const branchNote = spec.branch ? `@${spec.branch}` : '';
   return { text: await res.text(), source: url, title: `${spec.owner}/${spec.repo} · ${spec.path}${branchNote}` };
 }
+async function listAccessibleRepos(token) {
+  if (!token) throw new Error('先填 GitHub token；或者点“一键打开 token 表单”生成一个。');
+  const url = 'https://api.github.com/user/repos?per_page=100&sort=updated&direction=desc&affiliation=owner,collaborator,organization_member';
+  const res = await fetch(url, { headers: githubHeaders(token, 'application/vnd.github+json') });
+  if (!res.ok) throw new Error(`读不到你的仓库列表。\n${res.status}：${await readGitHubError(res)}\ntoken 要有 metadata:read（fine-grained 默认含只读），且至少选中你想看的那个私有仓。`);
+  const repos = await res.json();
+  return (Array.isArray(repos) ? repos : []).map(repo => ({
+    full_name: repo.full_name,
+    private: !!repo.private,
+    html_url: repo.html_url || ''
+  }));
+}
 if (typeof module !== 'undefined') {
-  module.exports = { parseDevMapMarkdown, normalizeGitHubInput, summarize, fetchRemoteMarkdown };
+  module.exports = { parseDevMapMarkdown, normalizeGitHubInput, summarize, fetchRemoteMarkdown, listAccessibleRepos };
 }
 
 if (typeof document !== 'undefined') {
@@ -368,6 +393,8 @@ if (typeof document !== 'undefined') {
   const repoBadge = $('repoBadge'), search = $('search');
   const onlyOpen = $('onlyOpen'), onlyOwner = $('onlyOwner'), onlyWeak = $('onlyWeak');
   const tokenInput = $('tokenInput'), rememberToken = $('rememberToken');
+  const listReposBtn = $('listReposBtn'), repoSelect = $('repoSelect'), repoChoiceWrap = $('repoChoiceWrap');
+  const tokenTemplateHint = $('tokenTemplateHint');
   const storedToken = sessionStorage.getItem('dev-map-viewer-token') || localStorage.getItem('dev-map-viewer-token') || '';
   if (storedToken) tokenInput.value = storedToken;
   rememberToken.checked = !!localStorage.getItem('dev-map-viewer-token');
@@ -428,6 +455,30 @@ if (typeof document !== 'undefined') {
     state.fileHandle = null; state.source = '';
   }
   function showLoading(text) { connect.hidden = true; viewer.hidden = true; loading.hidden = false; loading.textContent = text || '正在读取开发树…'; }
+  async function populateRepoSelect() {
+    const token = tokenInput.value.trim();
+    if (!token) { showConnect('先点“一键打开 token 表单”生成一个只读 token，复制到上面，再点“读取我的仓库列表”。'); return; }
+    const original = listReposBtn.textContent;
+    listReposBtn.disabled = true;
+    listReposBtn.textContent = '正在读取…';
+    try {
+      const repos = await listAccessibleRepos(token);
+      if (!repos.length) {
+        repoSelect.innerHTML = '<option value="">这个 token 看不到任何仓库（去 token 页勾上目标私有仓）</option>';
+        repoChoiceWrap.hidden = false;
+        tokenTemplateHint.textContent = 'token 建好了，但它没有选中任何仓库；回到 token 编辑页，在 Repository access 里勾选目标仓库，再回来点“读取我的仓库列表”。';
+        return;
+      }
+      repoSelect.innerHTML = '<option value="">选择一个仓库…</option>' + repos.map(repo => `<option value="${escapeHtml(repo.full_name)}">${escapeHtml(repo.full_name)} · ${repo.private ? '私有' : '公开'}</option>`).join('');
+      repoChoiceWrap.hidden = false;
+      tokenTemplateHint.textContent = `读到了 ${repos.length} 个你有权限的仓库（只显示 100 个最近更新，还可以直接搜 owner/repo）。选一个会自动打开。`;
+    } catch (e) {
+      showConnect(String(e.message || e));
+    } finally {
+      listReposBtn.disabled = false;
+      listReposBtn.textContent = original;
+    }
+  }
   function badgeHtml(status) {
     const cls = statusClass(status);
     return `<span class="badge ${cls}">${escapeHtml(status)}</span>`;
@@ -518,6 +569,8 @@ if (typeof document !== 'undefined') {
   document.querySelectorAll('.view-tab').forEach(btn => btn.addEventListener('click', () => applyView(btn.dataset.view)));
   [search, onlyOpen, onlyOwner, onlyWeak].forEach(el => { el.addEventListener('input', applyFilters); el.addEventListener('change', applyFilters); });
   $('repoForm').addEventListener('submit', event => { event.preventDefault(); loadRemote($('repoInput').value).catch(e => showConnect(String(e.message || e))); });
+  listReposBtn.addEventListener('click', () => { populateRepoSelect(); });
+  repoSelect.addEventListener('change', () => { const value = repoSelect.value; if (value) { $('repoInput').value = value; loadRemote(value).catch(e => showConnect(String(e.message || e))); } });
   document.querySelectorAll('[data-example]').forEach(btn => btn.addEventListener('click', () => { $('repoInput').value = btn.dataset.example; loadRemote(btn.dataset.example).catch(e => showConnect(String(e.message || e))); }));
   $('fileInput').addEventListener('change', event => { const file = event.target.files && event.target.files[0]; if (file) { state.fileHandle = null; loadFile(file).catch(e => showConnect(String(e.message || e))); } });
   $('pickFileBtn').addEventListener('click', async event => {
@@ -546,7 +599,18 @@ if (typeof document !== 'undefined') {
     await refreshLastLocalCard();
     const params = new URLSearchParams(location.search);
     const initialRepo = params.get('repo') || localStorage.getItem('dev-map-viewer-last-source') || '';
-    if (initialRepo) { $('repoInput').value = initialRepo; loadRemote(initialRepo).catch(e => showConnect(String(e.message || e))); }
+    if (initialRepo) { $('repoInput').value = initialRepo; loadRemote(initialRepo).catch(e => showConnect(String(e.message || e))); return; }
+    const saved = await getLastHandle();
+    if (saved && saved.handle) {
+      try {
+        const perm = await saved.handle.queryPermission({ mode: 'read' });
+        if (perm === 'granted') {
+          await loadFromHandle(saved.handle);
+          return;
+        }
+      } catch (_) { /* 权限没法查/被收回时，退回到“一点打开最新内容”卡片 */ }
+      await refreshLastLocalCard();
+    }
   })();
 }
 </script>

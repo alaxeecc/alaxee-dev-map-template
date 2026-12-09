@@ -11,7 +11,7 @@
 | `docs/DEV_MAP.md` | 开发树骨架（图例 ✅🔄⬜⏸🌱🪓 + mermaid 主干 + 表格 + 更新契约） |
 | `docs/DEV_MAP.html` | 单文件查看器（状态分栏、待你处理提示、开发线折叠图、搜索/筛选；无需网络） |
 | `scripts/build_dev_map_html.py` | md→html 生成器（仅标准库）：改 md 后 `python scripts/build_dev_map_html.py` 重生成 |
-| `tools/dev-map-viewer.html` | 独立单文件查看器：双击即开；可记住上次 GitHub 仓库/本地文件，下次自动读最新 |
+| `tools/dev-map-viewer.html` | 独立单文件查看器：双击即开；拖入仅临时预览不会自动更新；记住仓库里的 `docs/DEV_MAP.md` 后下次打开自动读最新；私有仓可“一键打开预填只读 token 表单”+“读取仓库列表” |
 | `index.html` / `.nojekyll` | GitHub Pages 跳转入口：固定链接打开后自动跳到查看器 |
 | `AGENTS.snippet.md` | 贴进目标仓库 `AGENTS.md` 的「开发树纪律」（同提交更新 + 废弃必须写三样） |
 | `README.md` | 本文件 |
@@ -28,7 +28,7 @@
 
 ## 模板仓怎么维护
 
-线上模板仓：[alaxeecc/alaxee-dev-map-template](https://github.com/alaxeecc/alaxee-dev-map-template)（Template 开关已开）。以后模板改进：先改本目录、再整包同步线上；同步时需要该仓的写权限。当前本仓副本包含 Pages 跳转入口；线上模板仓是否已同步、Pages 是否已开，需要能写/开 Pages 的凭据才行。
+线上模板仓：[alaxeecc/alaxee-dev-map-template](https://github.com/alaxeecc/alaxee-dev-map-template)（Template 开关已开）。以后模板改进：先改本目录、再整包同步线上；固定链接已启用 GitHub Pages（2026-12-09 API 确认：source `main` / `/`，status `built`）：<https://alaxeecc.github.io/alaxee-dev-map-template/>。
 
 ## 纪律（和远黛一致）
 
