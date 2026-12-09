@@ -370,7 +370,7 @@ footer { color:var(--faint); font-size:11px; padding:12px 22px 30px; max-width:1
             <button class="btn" id="mindCollapseAll" type="button">全部折叠</button>
           </span>
           <span class="mind-hint" id="mindHintOverview">一眼看 8 条线 · 默认只列未收口 · 点节点跳证据表 · 笔按钮写备注</span>
-          <span class="mind-hint" id="mindHintCanvas" hidden>点一线只展开它 · Ctrl/⌘+点多选 · 滚轮缩放 · 拖拽平移</span>
+          <span class="mind-hint" id="mindHintCanvas" hidden>点线展开/收起，互不影响 · 滚轮缩放 · 拖拽平移</span>
         </div>
         <div class="mind-map" id="mindMap" aria-label="开发树全景图"></div>
         <div class="mind-map-empty" id="mindMapEmpty" hidden>没有符合筛选的节点——清空搜索 / 取消筛选再看。</div>
@@ -915,18 +915,16 @@ if (typeof document !== 'undefined') {
     state.mindView.width = layout.width; state.mindView.height = layout.height;
     canvas.style.width = `${layout.width}px`; canvas.style.height = `${layout.height}px`;
     linksSvg.setAttribute('width', String(layout.width)); linksSvg.setAttribute('height', String(layout.height)); linksSvg.setAttribute('viewBox', `0 0 ${layout.width} ${layout.height}`);
-    const drawFocusKey = expandedFocusKey();
-    linksSvg.innerHTML = layout.links.map(link => mindLinkPath(link.from, link.to, `${link.cls}${drawFocusKey && link.key && link.key !== drawFocusKey ? ' dim' : ''}`)).join('');
+    linksSvg.innerHTML = layout.links.map(link => mindLinkPath(link.from, link.to, link.cls || '')).join('');
     const title = state.title || '开发树';
     nodesLayer.innerHTML = layout.nodes.map(node => {
       if (node.type === 'root') {
-        return `<div class="mm-node mm-root" style="left:${node.x}px;top:${node.y}px"><span class="mm-key">ROOT</span><b>${escapeHtml(title.split(' · ')[0] || '开发树')}</b><small>Ctrl/⌘+点多选<br>滚轮缩放 · 拖拽平移</small></div>`;
+        return `<div class="mm-node mm-root" style="left:${node.x}px;top:${node.y}px"><span class="mm-key">ROOT</span><b>${escapeHtml(title.split(' · ')[0] || '开发树')}</b><small>点线展开/收起<br>滚轮缩放 · 拖拽平移</small></div>`;
       }
       if (node.type === 'section') {
         const sec = node.sec;
         const counts = mindStatusLine(sec.items);
-        const dimClass = drawFocusKey && sec.key !== drawFocusKey ? ' mm-dim' : '';
-        return `<button class="mm-node mm-section${dimClass}" type="button" data-mind-toggle="${escapeHtml(sec.key)}" style="left:${node.x}px;top:${node.y}px" aria-expanded="${node.isOpen}" title="${escapeHtml((node.isOpen ? '收起' : '展开') + '：' + sec.name)}"><span class="mm-key">${node.isOpen ? '▾' : '▸'} ${escapeHtml(sec.key)}</span><b>${escapeHtml(shortSectionName(sec.name))}</b><span class="section-meta"><span>${counts}</span><span>${sec.items.length} 件</span></span></button>`;
+        return `<button class="mm-node mm-section" type="button" data-mind-toggle="${escapeHtml(sec.key)}" style="left:${node.x}px;top:${node.y}px" aria-expanded="${node.isOpen}" title="${escapeHtml((node.isOpen ? '收起' : '展开') + '：' + sec.name)}"><span class="mm-key">${node.isOpen ? '▾' : '▸'} ${escapeHtml(sec.key)}</span><b>${escapeHtml(shortSectionName(sec.name))}</b><span class="section-meta"><span>${counts}</span><span>${sec.items.length} 件</span></span></button>`;
       }
       const item = node.item, sec = node.sec;
       return `<div class="mm-node mm-item ${item.cls}" role="button" tabindex="0" data-mm-row="${item.id}" data-search="${escapeHtml((sec.key + ' ' + sec.name + ' ' + item.search).toLowerCase())}" data-state-group="${item.stateGroup}" data-wait-owner="${item.waitOwner}" data-weak="${item.weak}" style="left:${node.x}px;top:${node.y}px" title="${item.note ? escapeHtml('备注：' + item.note) : escapeHtml(item.evidence)}"><span class="mm-topline"><span class="mm-key">${escapeHtml(sec.key)}</span><button class="mm-note-btn" type="button" data-mm-note="${escapeHtml(sec.key)}:${item.id}" title="直接给这个节点写备注">${ic('pen', 12)}</button><span class="mm-status" title="${escapeHtml(String(item.status ?? ''))}">${ic(ICON_BY_CLS[item.cls], 13)}${escapeHtml(SHORT_LABEL[item.cls] || '')}</span></span><b>${inlineMarkdown(item.node)}</b><small>${item.note ? ic('pen', 10) + ' ' + inlineMarkdown(item.note) : inlineMarkdown(item.evidence)}</small></div>`;
@@ -1022,19 +1020,12 @@ if (typeof document !== 'undefined') {
     const pad = 34;
     fitMindBounds({ x: minX - pad, y: minY - pad, width: maxX - minX + pad * 2, height: maxY - minY + pad * 2 });
   }
-  function mindToggleSection(key, additive) {
-    const expanded = mindExpandedSet();
-    let next;
-    if (additive) {
-      next = new Set(expanded);
-      if (next.has(key)) next.delete(key); else next.add(key);
-    } else {
-      next = expanded.has(key) ? new Set() : new Set([key]);
-    }
+  function mindToggleSection(key) {
+    const next = new Set(mindExpandedSet());
+    if (next.has(key)) next.delete(key); else next.add(key);
     state.mindExpanded = next;
     storeMindExpanded(next);
     drawMindMap();
-    mindFocusSelection();
   }
   function mindSetAll(expand) {
     state.mindExpanded = expand ? new Set((state.sections || []).map(sec => sec.key)) : new Set();
@@ -1319,7 +1310,7 @@ if (typeof document !== 'undefined') {
     const toggle = event.target.closest('[data-mind-toggle]');
     if (toggle) {
       event.preventDefault();
-      mindToggleSection(toggle.getAttribute('data-mind-toggle'), event.metaKey || event.ctrlKey || event.shiftKey);
+      mindToggleSection(toggle.getAttribute('data-mind-toggle'));
       return;
     }
     const rowLink = event.target.closest('[data-mm-row]');
