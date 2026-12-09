@@ -140,7 +140,7 @@ main { padding:22px; max-width:1560px; margin:0 auto; }
 .mm-section { width:245px; height:78px; cursor:pointer; text-align:left; font:inherit; border-left:4px solid var(--accent); }
 .mm-section:hover,.mm-item:hover { border-color:var(--accent); }
 .mm-section .section-meta { display:flex; justify-content:space-between; gap:8px; align-items:baseline; color:var(--muted); font-size:11px; margin-top:5px; }
-.mm-item { position:relative; width:390px; height:78px; color:var(--ink); text-decoration:none; border-left:4px solid var(--todo); padding:8px 34px 8px 10px; }
+.mm-item { position:relative; width:390px; height:78px; color:var(--ink); text-decoration:none; border-left:4px solid var(--todo); padding:8px 10px; }
 .mm-item.ok { border-left-color:var(--ok); } .mm-item.doing { border-left-color:var(--doing); } .mm-item.hold { border-left-color:var(--hold); } .mm-item.seed { border-left-color:var(--seed); } .mm-item.cut { border-left-color:var(--cut); opacity:.8; }
 .mm-topline { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px; }
 .mm-key { color:var(--accent); font-weight:800; font-size:11px; letter-spacing:.18em; }
@@ -149,7 +149,7 @@ main { padding:22px; max-width:1560px; margin:0 auto; }
 .mind-viewport { user-select:none; -webkit-user-select:none; }
 .mm-node,.mm-node * { user-select:none; -webkit-user-select:none; }
 .mm-item { cursor:pointer; }
-.mm-note-btn { position:absolute; top:6px; right:8px; border:1px solid #6b5632; background:#2a2112; color:#ffd79a; border-radius:8px; font-size:12px; line-height:1; padding:2px 6px; cursor:pointer; }
+.mm-note-btn { position:static; border:1px solid #6b5632; background:#2a2112; color:#ffd79a; border-radius:8px; font-size:12px; line-height:1; padding:2px 6px; cursor:pointer; }
 .mm-note-btn:hover { border-color:#ffd79a; }
 .mind-note-editor { position:absolute; right:16px; bottom:16px; z-index:6; width:min(430px, calc(100% - 32px)); border:1px solid var(--accent); border-radius:16px; background:#241a2a; box-shadow:0 18px 50px #000a; padding:12px; }
 .mind-note-editor h3 { margin:0 0 4px; font-size:15px; color:var(--accent); }
@@ -1113,27 +1113,34 @@ if (typeof document !== 'undefined') {
   }, { passive: false });
   mindViewport.addEventListener('pointerdown', event => {
     if (event.button !== 0) return;
-    event.preventDefault();
-    mindDrag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, baseX: state.mindView.x, baseY: state.mindView.y, moved: 0 };
-    mindViewport.setPointerCapture(event.pointerId);
-    mindViewport.classList.add('dragging');
+    const hitsInteractive = !!event.target.closest('button,[role="button"],a,textarea,input,select');
+    if (!hitsInteractive) event.preventDefault();
+    mindDrag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, baseX: state.mindView.x, baseY: state.mindView.y, moved: 0, active: false };
   });
-  mindViewport.addEventListener('pointermove', event => {
+  window.addEventListener('pointermove', event => {
     if (!mindDrag || mindDrag.id !== event.pointerId) return;
     const dx = event.clientX - mindDrag.startX, dy = event.clientY - mindDrag.startY;
-    mindDrag.moved = Math.max(mindDrag.moved, Math.abs(dx) + Math.abs(dy));
+    const distance = Math.abs(dx) + Math.abs(dy);
+    if (!mindDrag.active && distance < 4) return;
+    mindDrag.moved = Math.max(mindDrag.moved, distance);
+    if (!mindDrag.active) {
+      mindDrag.active = true;
+      mindViewport.classList.add('dragging');
+      try { mindViewport.setPointerCapture(event.pointerId); } catch (_) { /* ignore capture failures */ }
+    }
+    event.preventDefault();
     state.mindView.x = mindDrag.baseX + dx;
     state.mindView.y = mindDrag.baseY + dy;
     applyMindTransform();
-  });
+  }, { passive: false });
   function endMindDrag(event) {
     if (!mindDrag || (event && mindDrag.id !== event.pointerId)) return;
     if (mindDrag.moved > 8) mindSuppressUntil = Date.now() + 150;
     mindDrag = null;
     mindViewport.classList.remove('dragging');
   }
-  mindViewport.addEventListener('pointerup', endMindDrag);
-  mindViewport.addEventListener('pointercancel', endMindDrag);
+  window.addEventListener('pointerup', endMindDrag);
+  window.addEventListener('pointercancel', endMindDrag);
   window.addEventListener('resize', () => { if (!$('view-mind').hidden && state.markdown) mindFit(); });
   [search, onlyOpen, onlyOwner, onlyWeak].forEach(el => { el.addEventListener('input', applyFilters); el.addEventListener('change', applyFilters); });
   $('repoForm').addEventListener('submit', event => { event.preventDefault(); loadRemote($('repoInput').value).catch(e => showConnect(String(e.message || e))); });
