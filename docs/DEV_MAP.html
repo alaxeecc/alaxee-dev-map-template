@@ -3,66 +3,219 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>远黛开发树</title>
+<title>远黛开发树 · 状态看板</title>
 <style>
-:root { --bg:#16101a; --panel:#201726; --ink:#efe3ec; --muted:#a89aa6; --line:#3a2c3e; --accent:#e8a0c4; }
+:root { --bg:#16101a; --panel:#201726; --panel-2:#241a2a; --ink:#efe3ec; --muted:#a89aa6; --line:#3a2c3e; --accent:#e8a0c4; --ok:#8ee0a8; --doing:#8ecbff; --todo:#cfc3cf; --hold:#ffd79a; --seed:#b7e08e; --cut:#ff9aa8; }
 * { box-sizing: border-box; }
-body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.65 "Noto Serif SC","Songti SC",serif; }
-header { position:sticky; top:0; z-index:10; display:flex; gap:12px; align-items:center; padding:10px 22px; background:#1a1320cc; backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+body { margin:0; background: radial-gradient(1200px 600px at 15% -10%, #2a1c2a 0, transparent 60%), var(--bg); color:var(--ink); font:15px/1.65 "Noto Serif SC","Songti SC",serif; }
+header { position:sticky; top:0; z-index:10; display:flex; gap:12px; align-items:center; padding:10px 22px; background:#1a1320e6; backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
 header h1 { font-size:17px; margin:0; color:var(--accent); white-space:nowrap; }
-header input[type=search] { flex:0 1 280px; margin-left:auto; background:var(--panel); border:1px solid var(--line); color:var(--ink); border-radius:999px; padding:6px 14px; font-size:13px; outline:none; }
+header input[type=search] { flex:0 1 340px; margin-left:auto; background:var(--panel); border:1px solid var(--line); color:var(--ink); border-radius:999px; padding:7px 15px; font-size:13px; outline:none; }
 header input[type=search]:focus { border-color:var(--accent); }
+.filterbar { position:sticky; top:57px; z-index:9; display:flex; gap:10px; flex-wrap:wrap; align-items:center; padding:8px 22px; background:#1a1320cc; backdrop-filter:blur(10px); border-bottom:1px solid var(--line); font-size:12.5px; color:var(--muted); }
+.filterbar label { display:inline-flex; gap:6px; align-items:center; padding:4px 10px; border:1px solid var(--line); border-radius:999px; cursor:pointer; background:#201726aa; }
+.filterbar input { accent-color: var(--accent); }
 .btn { background:var(--panel); border:1px solid var(--line); color:var(--ink); border-radius:8px; padding:5px 10px; font-size:13px; cursor:pointer; }
 .btn:hover { border-color:var(--accent); color:var(--accent); }
-main { padding:18px 22px 90px; max-width:1280px; margin:0 auto; }
-h1 { color:var(--accent); } h2 { border-bottom:1px solid var(--line); padding-bottom:6px; margin-top:34px; }
-blockquote { border-left:3px solid var(--accent); margin:0; padding:2px 14px; color:var(--muted); }
+main { padding:18px 22px 90px; max-width:1560px; margin:0 auto; }
+h1,h2 { color:var(--accent); } h2 { border-bottom:1px solid var(--line); padding-bottom:6px; margin-top:28px; }
+blockquote { border-left:3px solid var(--accent); margin:0 0 8px; padding:2px 14px; color:var(--muted); }
 code { background:#2a1f30; border:1px solid var(--line); border-radius:6px; padding:0 6px; font-size:13px; }
 hr { border:none; border-top:1px solid var(--line); margin:22px 0; }
-.canvas { overflow:hidden; position:relative; height:520px; background:var(--panel); border:1px solid var(--line); border-radius:14px; margin:14px 0; touch-action:none; cursor:grab; }
-.canvas.drag { cursor:grabbing; }
-.canvas .mermaid { transform-origin: 0 0; position:absolute; top:0; left:0; padding:20px; }
-.canvas .mermaid svg { max-width:none !important; }
 .legend { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 0; }
-.badge { display:inline-block; border-radius:999px; padding:1px 10px; font-size:12.5px; white-space:nowrap; border:1px solid transparent; }
-.badge.ok { color:#8ee0a8; border-color:#2f6b46; background:#12251a; }
-.badge.doing { color:#8ecbff; border-color:#2c4f73; background:#101f2d; }
-.badge.todo { color:#cfc3cf; border-color:#4a3f4e; background:#221a26; }
-.badge.hold { color:#ffd79a; border-color:#6b5632; background:#261c10; }
-.badge.seed { color:#b7e08e; border-color:#4a5c2c; background:#161f10; }
-.badge.cut { color:#ff9aa8; border-color:#6e303c; background:#251016; }
+.badge { display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:1px 10px; font-size:12.5px; white-space:nowrap; border:1px solid transparent; }
+.badge.ok { color:var(--ok); border-color:#2f6b46; background:#12251a; }
+.badge.doing { color:var(--doing); border-color:#2c4f73; background:#101f2d; }
+.badge.todo { color:var(--todo); border-color:#4a3f4e; background:#221a26; }
+.badge.hold { color:var(--hold); border-color:#6b5632; background:#261c10; }
+.badge.seed { color:var(--seed); border-color:#4a5c2c; background:#161f10; }
+.badge.cut { color:var(--cut); border-color:#6e303c; background:#251016; }
+.hero { display:flex; gap:24px; align-items:center; padding:20px 22px; border:1px solid var(--line); border-radius:20px; background:linear-gradient(135deg, #241928 0, #1d1623 55%, #1a1420 100%); box-shadow:0 18px 50px #0006; }
+.ring { --p:0; width:124px; height:124px; flex:0 0 auto; border-radius:50%; display:grid; place-items:center; background: conic-gradient(var(--ok) calc(var(--p) * 1%), #332735 0); }
+.ring::before { content:""; grid-area:1/1; width:88px; height:88px; border-radius:50%; background:var(--panel); box-shadow:inset 0 0 0 1px var(--line); }
+.ring > div { grid-area:1/1; text-align:center; line-height:1.15; }
+.ring b { display:block; font-size:26px; color:var(--ok); }
+.ring small { color:var(--muted); font-size:12px; }
+.hero-copy h1 { margin:0 0 6px; font-size:26px; }
+.hero-copy p { margin:0 0 12px; color:var(--muted); max-width:920px; }
+.summary-chips { display:flex; gap:8px; flex-wrap:wrap; }
+.sum-chip { display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:999px; background:#2b2030; border:1px solid var(--line); font-size:12.5px; color:var(--muted); }
+.sum-chip b { color:var(--ink); font-size:14px; }
+.sum-chip.doing { border-color:#2c4f73; } .sum-chip.todo { border-color:#4a3f4e; } .sum-chip.hold { border-color:#6b5632; } .sum-chip.seed { border-color:#4a5c2c; } .sum-chip.cut { border-color:#6e303c; opacity:.85; }
+.audit-panel h2 { margin-top:18px; }
+.audit-grid { display:grid; grid-template-columns:repeat(5, minmax(180px, 1fr)); gap:12px; }
+.audit-card { background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--todo); border-radius:16px; padding:12px 14px; min-height:178px; }
+.audit-card.owner { border-left-color:var(--hold); } .audit-card.doing { border-left-color:var(--doing); } .audit-card.todo { border-left-color:var(--todo); } .audit-card.weak { border-left-color:var(--accent); } .audit-card.open { border-left-color:var(--accent); }
+.audit-card h3 { margin:0; font-size:15px; display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+.audit-card h3 b { font-size:24px; color:var(--accent); }
+.audit-card p { margin:6px 0 8px; color:var(--muted); font-size:12px; line-height:1.5; }
+.audit-card ul { margin:0; padding-left:18px; font-size:12.5px; }
+.audit-card li { margin:3px 0; }
+.audit-card a { color:var(--ink); text-decoration:none; }
+.audit-card a:hover { color:var(--accent); }
+.audit-none { color:var(--muted); list-style:none; margin-left:-18px; }
+.audit-more { color:var(--muted); }
+.view-tabs { display:flex; gap:8px; flex-wrap:wrap; margin:18px 0 12px; position:sticky; top:103px; z-index:8; padding:8px; background:#1a1320d9; backdrop-filter:blur(10px); border:1px solid var(--line); border-radius:14px; }
+.view-tab { background:transparent; border:1px solid transparent; color:var(--muted); border-radius:10px; padding:8px 14px; font:inherit; cursor:pointer; }
+.view-tab:hover { color:var(--ink); background:#241a2a; }
+.view-tab.active { color:#160f18; background:var(--accent); font-weight:700; }
+.view[hidden] { display:none; }
+.board { display:grid; grid-template-columns:repeat(6, minmax(230px, 1fr)); gap:12px; align-items:start; overflow-x:auto; padding-bottom:10px; scroll-snap-type:x proximity; }
+.lane { scroll-snap-align:start; min-width:230px; background:#1e1723; border:1px solid var(--line); border-radius:16px; padding:10px; }
+.lane header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; padding:2px 2px 8px; border-bottom:1px solid var(--line); }
+.lane header b { font-size:24px; color:var(--muted); }
+.lane-items { display:flex; flex-direction:column; gap:9px; max-height:72vh; overflow:auto; padding-right:2px; }
+.item-card { display:block; color:var(--ink); text-decoration:none; background:var(--panel-2); border:1px solid var(--line); border-left:4px solid var(--todo); border-radius:12px; padding:10px 11px; transition:transform .12s ease, border-color .12s ease, box-shadow .12s ease; }
+.item-card.ok { border-left-color:var(--ok); } .item-card.doing { border-left-color:var(--doing); } .item-card.todo { border-left-color:var(--todo); } .item-card.hold { border-left-color:var(--hold); } .item-card.seed { border-left-color:var(--seed); } .item-card.cut { border-left-color:var(--cut); opacity:.78; }
+.item-card:hover { transform:translateY(-2px); border-color:var(--accent); box-shadow:0 10px 24px #0007; }
+.item-card b { display:block; font-size:13px; line-height:1.5; }
+.card-meta { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; }
+.card-meta em { font-style:normal; color:var(--muted); font-size:12px; border:1px solid var(--line); border-radius:6px; padding:0 6px; }
+.card-ev { display:block; color:var(--muted); font-size:11.5px; line-height:1.5; margin-top:6px; max-height:4.5em; overflow:hidden; }
+.lane-empty { color:var(--muted); text-align:center; padding:22px 8px; font-size:12.5px; border:1px dashed var(--line); border-radius:12px; }
+.mind-wrap { display:grid; grid-template-columns:220px minmax(0, 1fr); gap:16px; align-items:start; }
+.mind-root { position:sticky; top:170px; min-height:220px; display:flex; flex-direction:column; justify-content:center; gap:6px; padding:22px; border-radius:22px; border:1px solid var(--accent); background:radial-gradient(circle at 30% 20%, #3a2234, #211825 70%); box-shadow:0 0 40px #e8a0c42a; }
+.mind-root span { color:var(--muted); font-size:12px; letter-spacing:.25em; }
+.mind-root b { font-size:30px; line-height:1.2; color:var(--accent); }
+.mind-root small { color:var(--muted); line-height:1.5; }
+.mind-branches { display:flex; flex-direction:column; gap:10px; }
+.section-node { border:1px solid var(--line); border-radius:16px; background:var(--panel); overflow:hidden; }
+.section-node summary { display:grid; grid-template-columns:44px minmax(0, 1fr) auto; gap:12px; align-items:center; cursor:pointer; padding:11px 14px; list-style:none; }
+.section-node summary::-webkit-details-marker { display:none; }
+.section-key { width:34px; height:34px; display:grid; place-items:center; border-radius:10px; background:#2a1f30; color:var(--accent); font-weight:800; border:1px solid var(--line); }
+.section-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.section-counts { color:var(--muted); font-size:12px; white-space:nowrap; }
+.tree-children { display:flex; flex-direction:column; gap:8px; padding:10px 12px 12px 56px; border-top:1px solid var(--line); background:#1a1420; }
+.tree-node { display:grid; grid-template-columns:28px minmax(0, 1fr); gap:10px; align-items:start; text-decoration:none; color:var(--ink); border:1px solid var(--line); border-left:4px solid var(--todo); background:#211a26; border-radius:12px; padding:8px 10px; }
+.tree-node.ok { border-left-color:var(--ok); } .tree-node.doing { border-left-color:var(--doing); } .tree-node.hold { border-left-color:var(--hold); } .tree-node.seed { border-left-color:var(--seed); } .tree-node.cut { border-left-color:var(--cut); opacity:.78; }
+.tree-node:hover { border-color:var(--accent); }
+.tree-emoji { width:24px; height:24px; display:grid; place-items:center; border-radius:50%; background:#2b2030; }
+.tree-main b { display:block; font-size:12.5px; line-height:1.5; }
+.tree-main small { display:block; color:var(--muted); margin-top:3px; line-height:1.45; }
+.detail-content { max-width:1280px; }
 .tbl-wrap { overflow-x:auto; margin:10px 0; border:1px solid var(--line); border-radius:12px; }
 table { border-collapse:collapse; width:100%; font-size:13.5px; }
 th,td { padding:7px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
 thead th { background:#241b2c; color:var(--accent); font-weight:600; white-space:nowrap; }
 tbody tr:hover { background:#221a28; }
-.hit { outline:1px solid var(--accent); } tr.miss { display:none; }
-footer { color:var(--muted); font-size:12.5px; padding:0 22px 26px; max-width:1280px; margin:0 auto; }
+.hit { outline:1px solid var(--accent); } .miss { display:none !important; }
+footer { color:var(--muted); font-size:12.5px; padding:0 22px 26px; max-width:1560px; margin:0 auto; }
+@media (max-width: 1200px) { .audit-grid { grid-template-columns:repeat(2, minmax(220px, 1fr)); } .mind-wrap { grid-template-columns:1fr; } .mind-root { position:static; min-height:auto; } }
+@media (max-width: 760px) { header { flex-wrap:wrap; } header input[type=search] { flex:1 1 100%; margin-left:0; } .filterbar { top:96px; } .view-tabs { top:134px; } .hero { flex-direction:column; text-align:center; } .hero-copy p { margin-left:auto; margin-right:auto; } .summary-chips { justify-content:center; } .audit-grid { grid-template-columns:1fr; } .board { grid-template-columns:repeat(6, minmax(82vw, 1fr)); } .tree-children { padding-left:12px; } .section-node summary { grid-template-columns:36px minmax(0,1fr); } .section-counts { grid-column:2; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
 <header>
   <h1>远黛开发树</h1>
-  <div class="legend"><div class='legend'><span class="badge ok">✅ 已完成</span><span class="badge doing">🔄 进行中</span><span class="badge todo">⬜ 未开始</span><span class="badge hold">⏸ 等你决定</span><span class="badge seed">🌱 暂缓</span><span class="badge cut">🪓 废弃</span></div></div>
+  <div class="legend"><div class='legend'><span class="badge ok">✅ 已完成</span><span class="badge doing">🔄 进行中</span><span class="badge todo">⬜ 还没开始</span><span class="badge hold">⏸ 等你决定</span><span class="badge seed">🌱 暂缓</span><span class="badge cut">🪓 废弃</span></div></div>
   <input type="search" id="q" placeholder="搜索节点 / 证据（如：D-6、DEV_MAP、#403）…">
-  <button class="btn" id="z-in" title="放大">+</button>
-  <button class="btn" id="z-out" title="缩小">−</button>
-  <button class="btn" id="z-reset" title="复位（双击画布也行）">复位</button>
-  <button class="btn" id="z-fit" title="适应窗口">适应</button>
 </header>
+<div class="filterbar">
+  <span>快速筛选</span>
+  <label><input type="checkbox" id="onlyOpen"> 只看未收口（不含 ✅/🪓）</label>
+  <label><input type="checkbox" id="onlyOwner"> 只看等你定（⏸）</label>
+  <label><input type="checkbox" id="onlyWeak"> 只看证据偏少</label>
+</div>
 <main>
-<h1>开发树（DEV_MAP）</h1>
+<section class="hero">
+  <div class="ring" style="--p:67"><div><b>67%</b><small>完成率</small></div></div>
+  <div class="hero-copy">
+    <h1>开发树总览</h1>
+    <p>有效计划 <b>3</b> 件（🪓 废案 0 件单独留在树里，防止重复提）；已完成 <b>2</b> 件。这个页面只能暴露 <code>DEV_MAP.md</code> 里记录过的进度；没写进树里的遗漏，需要补树。</p>
+    <div class="summary-chips"><span class="sum-chip ok"><b>2</b>✅ 已完成</span><span class="sum-chip doing"><b>0</b>🔄 进行中</span><span class="sum-chip todo"><b>0</b>⬜ 还没开始</span><span class="sum-chip hold"><b>1</b>⏸ 等你决定</span><span class="sum-chip seed"><b>0</b>🌱 暂缓 / 等数据</span><span class="sum-chip cut"><b>0</b>🪓 已否决 / 废弃</span></div>
+  </div>
+</section>
+<section class="audit-panel">
+  <h2>一眼看漏掉</h2>
+  <div class="audit-grid">
+  <div class="audit-card open"><h3>未收口 <b>1</b></h3><p>不是 AI 否定它们，只是没到 ✅ / 🪓。先别把它们当“做完了”。</p><ul><li><a href="#row-2"><b>A</b> 示例：某实验结论未落地</a></li></ul></div>
+  <div class="audit-card owner"><h3>等你定 <b>1</b></h3><p>这些不会自己推进；不露出来就会被默认搁着。</p><ul><li><a href="#row-2"><b>A</b> 示例：某实验结论未落地</a></li></ul></div>
+  <div class="audit-card todo"><h3>还没动 <b>0</b></h3><p>在计划里，但还没开始。</p><ul><li class="audit-none">没有</li></ul></div>
+  <div class="audit-card doing"><h3>正在做 <b>0</b></h3><p>需要收口证据 / 复验，别一直挂着。</p><ul><li class="audit-none">没有</li></ul></div>
+  <div class="audit-card weak"><h3>证据偏少 <b>1</b></h3><p>自动检查：没看到 PR / commit / 文档路径等硬锚点；只是提示补一条，不代表错。</p><ul><li><a href="#row-2"><b>A</b> 示例：某实验结论未落地</a></li></ul></div>
+</div>
+</section>
+<div class="view-tabs" role="tablist" aria-label="开发树查看方式">
+  <button class="view-tab active" data-view="board" role="tab" aria-selected="true">状态分栏</button>
+  <button class="view-tab" data-view="tree" role="tab" aria-selected="false">开发线折叠图</button>
+  <button class="view-tab" data-view="table" role="tab" aria-selected="false">证据总表</button>
+</div>
+<section id="view-board" class="view view-board" role="tabpanel">
+  <div class="board">
+    <section class="lane lane-ok" data-status="ok">
+  <header><span class="badge ok">✅ 已完成</span><b>2</b></header>
+  <div class="lane-items"><a class="item-card ok" href="#row-1" data-search="A 示例：某模块上线 ✅ &amp;lt;hash&amp;gt; / #PR；细节见 docs/xxx.md" data-state-group="closed" data-wait-owner="0" data-weak="0">
+  <span class="card-meta"><em>A</em><span class="badge ok">✅</span></span>
+  <b>示例：某模块上线</b>
+  <span class="card-ev"><code>&lt;hash&gt;</code> / #PR；细节见 <code>docs/xxx.md</code></span>
+</a><a class="item-card ok" href="#row-3" data-search="H DEV_MAP 上树 + 更新纪律进 AGENTS.md ✅ 本文件的落地提交" data-state-group="closed" data-wait-owner="0" data-weak="1">
+  <span class="card-meta"><em>H</em><span class="badge ok">✅</span></span>
+  <b>DEV_MAP 上树 + 更新纪律进 AGENTS.md</b>
+  <span class="card-ev">本文件的落地提交</span>
+</a></div>
+</section>
+    <section class="lane lane-doing" data-status="doing">
+  <header><span class="badge doing">🔄 进行中</span><b>0</b></header>
+  <div class="lane-items"><div class="lane-empty">这一栏是空的</div></div>
+</section>
+    <section class="lane lane-todo" data-status="todo">
+  <header><span class="badge todo">⬜ 还没开始</span><b>0</b></header>
+  <div class="lane-items"><div class="lane-empty">这一栏是空的</div></div>
+</section>
+    <section class="lane lane-hold" data-status="hold">
+  <header><span class="badge hold">⏸ 等你决定</span><b>1</b></header>
+  <div class="lane-items"><a class="item-card hold" href="#row-2" data-search="A 示例：某实验结论未落地 ⏸ 等谁拍板 / 等什么数据" data-state-group="open" data-wait-owner="1" data-weak="1">
+  <span class="card-meta"><em>A</em><span class="badge hold">⏸</span></span>
+  <b>示例：某实验结论未落地</b>
+  <span class="card-ev">等谁拍板 / 等什么数据</span>
+</a></div>
+</section>
+    <section class="lane lane-seed" data-status="seed">
+  <header><span class="badge seed">🌱 暂缓 / 等数据</span><b>0</b></header>
+  <div class="lane-items"><div class="lane-empty">这一栏是空的</div></div>
+</section>
+    <section class="lane lane-cut" data-status="cut">
+  <header><span class="badge cut">🪓 已否决 / 废弃</span><b>0</b></header>
+  <div class="lane-items"><div class="lane-empty">这一栏是空的</div></div>
+</section>
+  </div>
+</section>
+<section id="view-tree" class="view view-tree" role="tabpanel" hidden>
+  <div class="mind-wrap">
+    <div class="mind-root"><span>根</span><b>远黛开发树</b><small>状态没有混在一起：先看状态，再看线</small></div>
+    <div class="mind-branches">
+      <details class="section-node" open>
+  <summary><span class="section-key">A</span><span class="section-name">主线 1</span><span class="section-counts">✅ 1 · ⏸ 1</span></summary>
+  <div class="tree-children"><a class="tree-node ok" href="#row-1" data-search="A 主线 1 示例：某模块上线 ✅ &amp;lt;hash&amp;gt; / #PR；细节见 docs/xxx.md" data-state-group="closed" data-wait-owner="0" data-weak="0">
+  <span class="tree-emoji">✅</span>
+  <span class="tree-main"><b>示例：某模块上线</b><small><code>&lt;hash&gt;</code> / #PR；细节见 <code>docs/xxx.md</code></small></span>
+</a><a class="tree-node hold" href="#row-2" data-search="A 主线 1 示例：某实验结论未落地 ⏸ 等谁拍板 / 等什么数据" data-state-group="open" data-wait-owner="1" data-weak="1">
+  <span class="tree-emoji">⏸</span>
+  <span class="tree-main"><b>示例：某实验结论未落地</b><small>等谁拍板 / 等什么数据</small></span>
+</a></div>
+</details>
+      <details class="section-node" open>
+  <summary><span class="section-key">B</span><span class="section-name">主线 2</span><span class="section-counts">空</span></summary>
+  <div class="tree-children"><div class="lane-empty">这一线还没有节点</div></div>
+</details>
+      <details class="section-node" open>
+  <summary><span class="section-key">H</span><span class="section-name">仓库与文档</span><span class="section-counts">✅ 1</span></summary>
+  <div class="tree-children"><a class="tree-node ok" href="#row-3" data-search="H 仓库与文档 DEV_MAP 上树 + 更新纪律进 AGENTS.md ✅ 本文件的落地提交" data-state-group="closed" data-wait-owner="0" data-weak="1">
+  <span class="tree-emoji">✅</span>
+  <span class="tree-main"><b>DEV_MAP 上树 + 更新纪律进 AGENTS.md</b><small>本文件的落地提交</small></span>
+</a></div>
+</details>
+    </div>
+  </div>
+</section>
+<section id="view-table" class="view view-table" role="tabpanel" hidden>
+  <div class="detail-content">
 <blockquote>一层一层展示各开发线的进度。<strong>树是索引和进度板，不是规格说明</strong>；细节进文档和 git log。</blockquote>
 <blockquote>本文件是模板骨架：填掉「主干分支」后直接可用；更新规则见文末。</blockquote>
+<blockquote>想图形化看：直接打开 <code>docs/DEV_MAP.html</code>（单文件，自带状态分栏/折叠图/筛选；无需网络）。本文件改完务必重跑 <code>python scripts/build_dev_map_html.py</code>。</blockquote>
+<blockquote>想连接任何仓库：双击 <code>tools/dev-map-viewer.html</code>，拖入任何 <code>docs/DEV_MAP.md</code>，或粘 GitHub 仓库地址。</blockquote>
 <p>图例：✅ 已完成　🔄 进行中　⬜ 未开始/排队　⏸ 搁置，等决定　🌱 暂缓（等数据/时机）　🪓 废弃（附日期+原因+复活方式）</p>
-<div class="canvas" id="canvas"><div class="mermaid" id="mermaid-root">flowchart TD
-    Root["<项目名><br/>一句话目标"]:::root --> A["A · 主线 1<br/>docs/<对应文档>"]
-    Root --> B["B · 主线 2"]
-    Root --> C["C · 主线 3"]
-    Root --> H["H · 仓库与文档"]
-    A --> A1["✅ 节点示例"]
-    B --> B1["🔄 节点示例"]
-    classDef root fill:#2b1b2b,stroke:#e8a0c4,color:#f7e6ef,stroke-width:2px;</div></div>
 <h2 id="a-1">A · 主线 1</h2>
 <div class="tbl-wrap"><table>
 <thead><tr>
@@ -70,8 +223,8 @@ footer { color:var(--muted); font-size:12.5px; padding:0 22px 26px; max-width:12
 <th>状态</th>
 <th>证据 / 去向</th>
 </tr></thead><tbody>
-<tr><td>示例：某模块上线</td><td><span class="badge ok">✅</span></td><td><code>&lt;hash&gt;</code> / #PR；细节见 <code>docs/xxx.md</code></td></tr>
-<tr><td>示例：某实验结论未落地</td><td><span class="badge hold">⏸</span></td><td>等谁拍板 / 等什么数据</td></tr>
+<tr id="row-1" data-search="示例：某模块上线 ✅ &lt;hash&gt; / #PR；细节见 docs/xxx.md" data-state-group="closed" data-wait-owner="0" data-weak="0"><td>示例：某模块上线</td><td><span class="badge ok">✅</span></td><td><code>&lt;hash&gt;</code> / #PR；细节见 <code>docs/xxx.md</code></td></tr>
+<tr id="row-2" data-search="示例：某实验结论未落地 ⏸ 等谁拍板 / 等什么数据" data-state-group="open" data-wait-owner="1" data-weak="1"><td>示例：某实验结论未落地</td><td><span class="badge hold">⏸</span></td><td>等谁拍板 / 等什么数据</td></tr>
 </tbody></table></div>
 <h2 id="b-2">B · 主线 2</h2>
 <p>（同上）</p>
@@ -82,7 +235,7 @@ footer { color:var(--muted); font-size:12.5px; padding:0 22px 26px; max-width:12
 <th>状态</th>
 <th>证据 / 去向</th>
 </tr></thead><tbody>
-<tr><td>DEV_MAP 上树 + 更新纪律进 AGENTS.md</td><td><span class="badge ok">✅</span></td><td>本文件的落地提交</td></tr>
+<tr id="row-3" data-search="DEV_MAP 上树 + 更新纪律进 AGENTS.md ✅ 本文件的落地提交" data-state-group="closed" data-wait-owner="0" data-weak="1"><td>DEV_MAP 上树 + 更新纪律进 AGENTS.md</td><td><span class="badge ok">✅</span></td><td>本文件的落地提交</td></tr>
 </tbody></table></div>
 <hr>
 <h2 id="-">怎么更新（纪律，违反=树会骗人）</h2>
@@ -97,41 +250,39 @@ footer { color:var(--muted); font-size:12.5px; padding:0 22px 26px; max-width:12
 <p>2. 文档：<code>git mv</code> 进 <code>docs/archive/&lt;年月&gt;/</code>，在 archive 索引加一行（原位置/原因/被谁取代）。</p>
 <p>3. 树：节点标 🪓 + 日期 + 复活方式。</p>
 <p>4. <code>git grep</code> 旧路径，链接改成新路径或「见 git 历史」。</p>
+  </div>
+</section>
 </main>
-<footer>本页由 scripts/build_dev_map_html.py 于 2026-12-09 17:56 从 docs/DEV_MAP.md 生成，请改 md 后重跑脚本；mermaid 走 CDN，断网时图不显示但表格完整。</footer>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<footer>本页由 scripts/build_dev_map_html.py 于 2026-12-09 19:10 从 docs/DEV_MAP.md 生成，请改 md 后重跑脚本；本页不依赖网络、框架或外部图片。</footer>
 <script>
-mermaid.initialize({ startOnLoad: true, theme: "dark", securityLevel: "loose", flowchart: { htmlLabels: true } });
 const q = document.getElementById("q");
-q.addEventListener("input", () => {
+const onlyOpen = document.getElementById("onlyOpen");
+const onlyOwner = document.getElementById("onlyOwner");
+const onlyWeak = document.getElementById("onlyWeak");
+const viewButtons = document.querySelectorAll(".view-tab");
+const applyView = (name) => {
+  document.querySelectorAll(".view").forEach(s => { s.hidden = s.id !== "view-" + name; });
+  viewButtons.forEach(b => { const active = b.dataset.view === name; b.classList.toggle("active", active); b.setAttribute("aria-selected", String(active)); });
+};
+viewButtons.forEach(btn => btn.addEventListener("click", () => applyView(btn.dataset.view)));
+const applyFilters = () => {
   const kw = q.value.trim().toLowerCase();
-  document.querySelectorAll(".tbl-wrap tbody tr").forEach(tr => {
-    const hit = !kw || tr.textContent.toLowerCase().includes(kw);
-    tr.classList.toggle("miss", !hit);
-    tr.classList.toggle("hit", !!kw && hit);
+  const items = document.querySelectorAll("[data-search]");
+  items.forEach(el => {
+    let hit = !kw || (el.dataset.search || "").toLowerCase().includes(kw);
+    if (hit && onlyOpen.checked && el.dataset.stateGroup !== "open") hit = false;
+    if (hit && onlyOwner.checked && el.dataset.waitOwner !== "1") hit = false;
+    if (hit && onlyWeak.checked && el.dataset.weak !== "1") hit = false;
+    el.classList.toggle("miss", !hit);
+    el.classList.toggle("hit", !!kw && hit);
   });
-});
-const canvas = document.getElementById("canvas");
-if (canvas) {
-  const inner = canvas.querySelector(".mermaid");
-  let s = 1, x = 20, y = 20, dragging = false, sx = 0, sy = 0;
-  const apply = () => { inner.style.transform = `translate(${x}px,${y}px) scale(${s})`; };
-  const zoomAt = (cx, cy, f) => { const ns = Math.min(3, Math.max(.25, s * f)); x = cx - (cx - x) * (ns / s); y = cy - (cy - y) * (ns / s); s = ns; apply(); };
-  canvas.addEventListener("wheel", e => { e.preventDefault(); const r = canvas.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, Math.pow(1.0015, -e.deltaY)); }, { passive: false });
-  canvas.addEventListener("pointerdown", e => { dragging = true; canvas.classList.add("drag"); sx = e.clientX - x; sy = e.clientY - y; canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener("pointermove", e => { if (!dragging) return; x = e.clientX - sx; y = e.clientY - sy; apply(); });
-  const stop = () => { dragging = false; canvas.classList.remove("drag"); };
-  canvas.addEventListener("pointerup", stop); canvas.addEventListener("pointercancel", stop);
-  canvas.addEventListener("dblclick", () => { s = 1; x = 20; y = 20; apply(); });
-  document.getElementById("z-in").onclick = () => zoomAt(canvas.clientWidth / 2, canvas.clientHeight / 2, 1.25);
-  document.getElementById("z-out").onclick = () => zoomAt(canvas.clientWidth / 2, canvas.clientHeight / 2, 1 / 1.25);
-  document.getElementById("z-reset").onclick = () => { s = 1; x = 20; y = 20; apply(); };
-  document.getElementById("z-fit").onclick = () => {
-    const svg = inner.querySelector("svg"); if (!svg) return;
-    const w = svg.viewBox.baseVal.width || svg.getBoundingClientRect().width, h = svg.viewBox.baseVal.height || svg.getBoundingClientRect().height;
-    s = Math.min(canvas.clientWidth / (w + 80), canvas.clientHeight / (h + 80), 1.5); x = 30; y = 20; apply();
-  };
-}
+  document.querySelectorAll(".lane").forEach(lane => {
+    const visible = [...lane.querySelectorAll(".item-card")].some(c => !c.classList.contains("miss"));
+    lane.classList.toggle("lane-filtered-empty", !visible);
+  });
+};
+[q, onlyOpen, onlyOwner, onlyWeak].forEach(el => el.addEventListener("input", applyFilters));
+[onlyOpen, onlyOwner, onlyWeak].forEach(el => el.addEventListener("change", applyFilters));
 </script>
 </body>
 </html>

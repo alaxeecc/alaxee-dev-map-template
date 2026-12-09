@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>开发树查看器 · 连接任何仓库</title>
+<style>
+:root { --bg:#16101a; --panel:#201726; --panel-2:#241a2a; --ink:#efe3ec; --muted:#a89aa6; --line:#3a2c3e; --accent:#e8a0c4; --ok:#8ee0a8; --doing:#8ecbff; --todo:#cfc3cf; --hold:#ffd79a; --seed:#b7e08e; --cut:#ff9aa8; }
+* { box-sizing:border-box; }
+body { margin:0; min-height:100vh; background:radial-gradient(1200px 620px at 15% -10%, #2a1c2a 0, transparent 60%), var(--bg); color:var(--ink); font:15px/1.65 "Noto Serif SC","Songti SC",serif; }
+header { position:sticky; top:0; z-index:10; display:flex; gap:12px; align-items:center; padding:10px 22px; background:#1a1320e8; backdrop-filter:blur(12px); border-bottom:1px solid var(--line); }
+header h1 { font-size:17px; margin:0; color:var(--accent); white-space:nowrap; }
+.repo-badge { max-width:360px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); border:1px solid var(--line); background:var(--panel); border-radius:999px; padding:5px 12px; font-size:12.5px; }
+header input[type=search] { flex:0 1 340px; margin-left:auto; background:var(--panel); border:1px solid var(--line); color:var(--ink); border-radius:999px; padding:7px 15px; font-size:13px; outline:none; }
+header input[type=search]:focus { border-color:var(--accent); }
+.filterbar { position:sticky; top:57px; z-index:9; display:flex; gap:10px; flex-wrap:wrap; align-items:center; padding:8px 22px; background:#1a1320d0; backdrop-filter:blur(10px); border-bottom:1px solid var(--line); font-size:12.5px; color:var(--muted); }
+.filterbar label { display:inline-flex; gap:6px; align-items:center; padding:4px 10px; border:1px solid var(--line); border-radius:999px; cursor:pointer; background:#201726aa; }
+.filterbar input { accent-color:var(--accent); }
+.btn { background:var(--panel); border:1px solid var(--line); color:var(--ink); border-radius:10px; padding:7px 12px; font-size:13px; cursor:pointer; }
+.btn:hover { border-color:var(--accent); color:var(--accent); }
+.btn.primary { background:var(--accent); color:#160f18; border-color:var(--accent); font-weight:800; }
+main { padding:22px; max-width:1560px; margin:0 auto; }
+.connect { max-width:1100px; margin:5vh auto 0; }
+.connect-hero { text-align:center; margin-bottom:22px; }
+.connect-hero h1 { font-size:34px; line-height:1.25; margin:0 0 10px; color:var(--accent); }
+.connect-hero p { color:var(--muted); margin:0 auto; max-width:760px; font-size:16px; }
+.connect-grid { display:grid; grid-template-columns:1fr 1.15fr; gap:16px; }
+.drop { min-height:260px; border:2px dashed #55405b; border-radius:22px; background:linear-gradient(160deg,#211825,#1b1420); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; cursor:pointer; text-align:center; padding:22px; }
+.drop:hover,.drop.dragover { border-color:var(--accent); box-shadow:0 0 40px #e8a0c422; }
+.drop strong { font-size:20px; }
+.drop span { color:var(--muted); }
+.drop-action { margin-top:12px; font-size:12px; }
+.last-card { display:flex; gap:12px; align-items:center; justify-content:center; flex-wrap:wrap; margin-top:16px; padding:12px 14px; border:1px solid #4a3f4e; border-radius:16px; background:#201726; color:var(--muted); }
+.last-card b { color:var(--ink); }
+.last-card[hidden] { display:none; }
+.repo-form { background:var(--panel); border:1px solid var(--line); border-radius:22px; padding:22px; display:flex; flex-direction:column; gap:14px; box-shadow:0 18px 50px #0006; }
+.repo-form label { display:flex; flex-direction:column; gap:6px; color:var(--muted); font-size:13px; }
+.repo-form input[type=text],.repo-form input[type=password] { width:100%; background:#1a1420; border:1px solid var(--line); color:var(--ink); border-radius:12px; padding:11px 12px; font:inherit; outline:none; }
+.repo-form input:focus { border-color:var(--accent); }
+.remember { flex-direction:row !important; align-items:center; }
+.remember input { accent-color:var(--accent); }
+.form-hint { margin:-6px 0 0; color:var(--muted); font-size:11.5px; line-height:1.5; }
+.quick { display:flex; justify-content:center; gap:10px; margin-top:16px; flex-wrap:wrap; }
+.privacy { text-align:center; color:var(--muted); font-size:12.5px; margin-top:16px; }
+.error { margin-top:12px; border:1px solid #6e303c; background:#251016; color:#ffc1ca; border-radius:12px; padding:10px 12px; white-space:pre-wrap; }
+.loading { text-align:center; color:var(--muted); padding:40px; }
+.hero { display:flex; gap:24px; align-items:center; padding:20px 22px; border:1px solid var(--line); border-radius:20px; background:linear-gradient(135deg,#241928 0,#1d1623 55%,#1a1420 100%); box-shadow:0 18px 50px #0006; }
+.ring { --p:0; width:124px; height:124px; flex:0 0 auto; border-radius:50%; display:grid; place-items:center; background:conic-gradient(var(--ok) calc(var(--p) * 1%),#332735 0); }
+.ring::before { content:""; grid-area:1/1; width:88px; height:88px; border-radius:50%; background:var(--panel); box-shadow:inset 0 0 0 1px var(--line); }
+.ring > div { grid-area:1/1; text-align:center; line-height:1.15; }
+.ring b { display:block; font-size:26px; color:var(--ok); }
+.ring small { color:var(--muted); font-size:12px; }
+.hero-copy h1 { margin:0 0 6px; font-size:26px; color:var(--accent); }
+.hero-copy p { margin:0 0 12px; color:var(--muted); max-width:920px; }
+.summary-chips { display:flex; gap:8px; flex-wrap:wrap; }
+.sum-chip { display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:999px; background:#2b2030; border:1px solid var(--line); font-size:12.5px; color:var(--muted); }
+.sum-chip b { color:var(--ink); font-size:14px; }
+.audit-panel h2 { margin-top:18px; border-bottom:1px solid var(--line); padding-bottom:6px; color:var(--accent); }
+.audit-grid { display:grid; grid-template-columns:repeat(5,minmax(180px,1fr)); gap:12px; }
+.audit-card { background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--todo); border-radius:16px; padding:12px 14px; min-height:178px; }
+.audit-card.owner { border-left-color:var(--hold); } .audit-card.doing { border-left-color:var(--doing); } .audit-card.todo { border-left-color:var(--todo); } .audit-card.weak,.audit-card.open { border-left-color:var(--accent); }
+.audit-card h3 { margin:0; font-size:15px; display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+.audit-card h3 b { font-size:24px; color:var(--accent); }
+.audit-card p { margin:6px 0 8px; color:var(--muted); font-size:12px; line-height:1.5; }
+.audit-card ul { margin:0; padding-left:18px; font-size:12.5px; }
+.audit-card li { margin:3px 0; }
+.audit-card a { color:var(--ink); text-decoration:none; }
+.audit-card a:hover { color:var(--accent); }
+.audit-none { color:var(--muted); list-style:none; margin-left:-18px; }
+.audit-more { color:var(--muted); }
+.view-tabs { display:flex; gap:8px; flex-wrap:wrap; margin:18px 0 12px; position:sticky; top:103px; z-index:8; padding:8px; background:#1a1320d9; backdrop-filter:blur(10px); border:1px solid var(--line); border-radius:14px; }
+.view-tab { background:transparent; border:1px solid transparent; color:var(--muted); border-radius:10px; padding:8px 14px; font:inherit; cursor:pointer; }
+.view-tab:hover { color:var(--ink); background:#241a2a; }
+.view-tab.active { color:#160f18; background:var(--accent); font-weight:700; }
+.view[hidden] { display:none; }
+.board { display:grid; grid-template-columns:repeat(6,minmax(230px,1fr)); gap:12px; align-items:start; overflow-x:auto; padding-bottom:10px; }
+.lane { min-width:230px; background:#1e1723; border:1px solid var(--line); border-radius:16px; padding:10px; }
+.lane header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; padding:2px 2px 8px; border-bottom:1px solid var(--line); }
+.lane header b { font-size:24px; color:var(--muted); }
+.lane-items { display:flex; flex-direction:column; gap:9px; max-height:72vh; overflow:auto; }
+.item-card { display:block; color:var(--ink); text-decoration:none; background:var(--panel-2); border:1px solid var(--line); border-left:4px solid var(--todo); border-radius:12px; padding:10px 11px; transition:transform .12s ease,border-color .12s ease; }
+.item-card.ok { border-left-color:var(--ok); } .item-card.doing { border-left-color:var(--doing); } .item-card.hold { border-left-color:var(--hold); } .item-card.seed { border-left-color:var(--seed); } .item-card.cut { border-left-color:var(--cut); opacity:.78; }
+.item-card:hover { transform:translateY(-2px); border-color:var(--accent); }
+.item-card b { display:block; font-size:13px; line-height:1.5; }
+.card-meta { display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px; }
+.card-meta em { font-style:normal; color:var(--muted); font-size:12px; border:1px solid var(--line); border-radius:6px; padding:0 6px; }
+.card-ev { display:block; color:var(--muted); font-size:11.5px; line-height:1.5; margin-top:6px; max-height:4.5em; overflow:hidden; }
+.badge { display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:1px 10px; font-size:12.5px; white-space:nowrap; border:1px solid transparent; }
+.badge.ok { color:var(--ok); border-color:#2f6b46; background:#12251a; } .badge.doing { color:var(--doing); border-color:#2c4f73; background:#101f2d; } .badge.todo { color:var(--todo); border-color:#4a3f4e; background:#221a26; } .badge.hold { color:var(--hold); border-color:#6b5632; background:#261c10; } .badge.seed { color:var(--seed); border-color:#4a5c2c; background:#161f10; } .badge.cut { color:var(--cut); border-color:#6e303c; background:#251016; }
+.lane-empty { color:var(--muted); text-align:center; padding:22px 8px; font-size:12.5px; border:1px dashed var(--line); border-radius:12px; }
+.mind-wrap { display:grid; grid-template-columns:220px minmax(0,1fr); gap:16px; align-items:start; }
+.mind-root { position:sticky; top:170px; min-height:220px; display:flex; flex-direction:column; justify-content:center; gap:6px; padding:22px; border-radius:22px; border:1px solid var(--accent); background:radial-gradient(circle at 30% 20%,#3a2234,#211825 70%); }
+.mind-root span { color:var(--muted); font-size:12px; letter-spacing:.25em; } .mind-root b { font-size:30px; line-height:1.2; color:var(--accent); } .mind-root small { color:var(--muted); line-height:1.5; }
+.mind-branches { display:flex; flex-direction:column; gap:10px; }
+.section-node { border:1px solid var(--line); border-radius:16px; background:var(--panel); overflow:hidden; }
+.section-node summary { display:grid; grid-template-columns:44px minmax(0,1fr) auto; gap:12px; align-items:center; cursor:pointer; padding:11px 14px; list-style:none; }
+.section-node summary::-webkit-details-marker { display:none; }
+.section-key { width:34px; height:34px; display:grid; place-items:center; border-radius:10px; background:#2a1f30; color:var(--accent); font-weight:800; border:1px solid var(--line); }
+.section-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.section-counts { color:var(--muted); font-size:12px; white-space:nowrap; }
+.tree-children { display:flex; flex-direction:column; gap:8px; padding:10px 12px 12px 56px; border-top:1px solid var(--line); background:#1a1420; }
+.tree-node { display:grid; grid-template-columns:28px minmax(0,1fr); gap:10px; text-decoration:none; color:var(--ink); border:1px solid var(--line); border-left:4px solid var(--todo); background:#211a26; border-radius:12px; padding:8px 10px; }
+.tree-node.ok { border-left-color:var(--ok); } .tree-node.doing { border-left-color:var(--doing); } .tree-node.hold { border-left-color:var(--hold); } .tree-node.seed { border-left-color:var(--seed); } .tree-node.cut { border-left-color:var(--cut); opacity:.78; }
+.tree-node:hover { border-color:var(--accent); }
+.tree-emoji { width:24px; height:24px; display:grid; place-items:center; border-radius:50%; background:#2b2030; }
+.tree-main b { display:block; font-size:12.5px; line-height:1.5; } .tree-main small { display:block; color:var(--muted); margin-top:3px; line-height:1.45; }
+.detail-content { max-width:1280px; }
+.tbl-wrap { overflow-x:auto; margin:10px 0; border:1px solid var(--line); border-radius:12px; }
+table { border-collapse:collapse; width:100%; font-size:13.5px; } th,td { padding:7px 12px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; } thead th { background:#241b2c; color:var(--accent); } tbody tr:hover { background:#221a28; }
+.hit { outline:1px solid var(--accent); } .miss { display:none !important; }
+footer { color:var(--muted); font-size:12.5px; padding:10px 22px 28px; max-width:1560px; margin:0 auto; }
+@media (max-width:1200px) { .audit-grid { grid-template-columns:repeat(2,minmax(220px,1fr)); } .mind-wrap { grid-template-columns:1fr; } .mind-root { position:static; min-height:auto; } }
+@media (max-width:760px) { header { flex-wrap:wrap; } header input[type=search] { flex:1 1 100%; margin-left:0; } .filterbar { top:96px; } .view-tabs { top:134px; } .connect-grid { grid-template-columns:1fr; } .connect-hero h1 { font-size:26px; } .hero { flex-direction:column; text-align:center; } .hero-copy p { margin-left:auto; margin-right:auto; } .summary-chips { justify-content:center; } .audit-grid { grid-template-columns:1fr; } .board { grid-template-columns:repeat(6,minmax(82vw,1fr)); } .tree-children { padding-left:12px; } .section-node summary { grid-template-columns:36px minmax(0,1fr); } .section-counts { grid-column:2; } }
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>开发树查看器</h1>
+  <span id="repoBadge" class="repo-badge">还没连接仓库</span>
+  <input type="search" id="search" placeholder="搜索节点 / 证据（如：D-6、#403、DEV_MAP）…" aria-label="搜索开发树">
+</header>
+<div class="filterbar">
+  <span>快速筛选</span>
+  <label><input type="checkbox" id="onlyOpen"> 只看未收口（不含 ✅/🪓）</label>
+  <label><input type="checkbox" id="onlyOwner"> 只看等你定（⏸）</label>
+  <label><input type="checkbox" id="onlyWeak"> 只看证据偏少</label>
+  <button class="btn" id="refreshBtn" type="button" title="重新读取当前来源">刷新</button>
+  <button class="btn" id="disconnectBtn" type="button" title="回到连接页">连接别的仓库</button>
+</div>
+<main>
+  <section id="connect" class="connect">
+    <div class="connect-hero">
+      <h1>连接任何仓库，直接看它的开发树</h1>
+      <p>不依赖远黛工作区、不依赖本仓库预览。拖入一个 <code>DEV_MAP.md</code>，或粘一个 GitHub 仓库地址，就能按状态分栏查看。</p>
+    </div>
+    <div class="connect-grid">
+      <label class="drop" id="dropZone" for="fileInput">
+        <input id="fileInput" type="file" accept=".md,text/markdown,text/plain" hidden>
+        <strong>拖入 DEV_MAP.md</strong>
+        <span>或者点击这里，选择本地仓库里的 docs/DEV_MAP.md</span>
+        <button class="btn drop-action" id="pickFileBtn" type="button">选择并记住这个 DEV_MAP.md（下次一点就开）</button>
+      </label>
+      <form id="repoForm" class="repo-form">
+        <label>GitHub 仓库 / 文件链接
+          <input id="repoInput" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="owner/repo　或　https://github.com/owner/repo">
+        </label>
+        <label>GitHub token（私有仓必填；公共仓不用）
+          <input id="tokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="只读 Contents 权限；公共仓库不用填">
+        </label>
+        <p class="form-hint">连不上自己的仓库还 404？先确认它是不是私有仓：私有仓不填 token 一律 404。你也可以不用 token，改用左边“选择并记住这个 DEV_MAP.md”。</p>
+        <label class="remember"><input type="checkbox" id="rememberToken"> 在此设备记住 token（只存在浏览器 localStorage）</label>
+        <button class="btn primary" type="submit">连接并打开</button>
+        <div class="quick"><button class="btn" type="button" data-example="alaxeecc/alaxee-YuanDai">打开远黛主仓示例</button></div>
+      </form>
+    </div>
+    <div class="last-card" id="lastLocalCard" hidden>
+      <span>上次打开的本地文件：<b id="lastLocalName"></b></span>
+      <button class="btn primary" id="openLastLocalBtn" type="button">一点打开最新内容</button>
+      <button class="btn" id="forgetLocalBtn" type="button">忘记</button>
+    </div>
+    <p class="privacy">隐私：公共仓库不需要 token；token 只用于向 GitHub 读取文件，不会写进仓库、不会发送到别处。远程读取失败时，直接用本地文件入口最稳。</p>
+    <div id="connectError" class="error" hidden></div>
+  </section>
+
+  <section id="loading" class="loading" hidden>正在读取开发树…</section>
+
+  <section id="viewer" hidden>
+    <section class="hero">
+      <div class="ring" id="progressRing" style="--p:0"><div><b id="donePct">0%</b><small>完成率</small></div></div>
+      <div class="hero-copy">
+        <h1 id="repoTitle">开发树总览</h1>
+        <p id="repoSummary"></p>
+        <div class="summary-chips" id="summaryChips"></div>
+      </div>
+    </section>
+    <section class="audit-panel">
+      <h2>一眼看漏掉</h2>
+      <div class="audit-grid">
+        <div class="audit-card open"><h3>未收口 <b id="auditOpenCount">0</b></h3><p>不是 AI 否定它们，只是没到 ✅ / 🪓。</p><ul id="auditOpenList"></ul></div>
+        <div class="audit-card owner"><h3>等你定 <b id="auditOwnerCount">0</b></h3><p>这些不会自己推进；不露出来就会被默认搁着。</p><ul id="auditOwnerList"></ul></div>
+        <div class="audit-card todo"><h3>还没动 <b id="auditTodoCount">0</b></h3><p>在计划里，但还没开始。</p><ul id="auditTodoList"></ul></div>
+        <div class="audit-card doing"><h3>正在做 <b id="auditDoingCount">0</b></h3><p>需要收口证据 / 复验，别一直挂着。</p><ul id="auditDoingList"></ul></div>
+        <div class="audit-card weak"><h3>证据偏少 <b id="auditWeakCount">0</b></h3><p>自动检查：没看到 PR / commit / 文档路径等硬锚点；只提示补一条，不代表错。</p><ul id="auditWeakList"></ul></div>
+      </div>
+    </section>
+    <div class="view-tabs" role="tablist" aria-label="开发树查看方式">
+      <button class="view-tab active" data-view="board" role="tab" aria-selected="true">状态分栏</button>
+      <button class="view-tab" data-view="tree" role="tab" aria-selected="false">开发线折叠图</button>
+      <button class="view-tab" data-view="table" role="tab" aria-selected="false">证据总表</button>
+    </div>
+    <section id="view-board" class="view view-board" role="tabpanel"><div class="board" id="board"></div></section>
+    <section id="view-tree" class="view view-tree" role="tabpanel" hidden><div class="mind-wrap"><div class="mind-root"><span>根</span><b id="mindRootName">开发树</b><small>状态没有混在一起：先看状态，再看线</small></div><div class="mind-branches" id="branches"></div></div></section>
+    <section id="view-table" class="view view-table" role="tabpanel" hidden><div class="detail-content" id="detailTable"></div></section>
+  </section>
+</main>
+<footer>单文件开发树查看器 · 读取 <code>docs/DEV_MAP.md</code> · 不依赖网络、框架、外部图片；远程读取仅访问 GitHub。</footer>
+<script>
+'use strict';
+const STATUS_META = [
+  { emoji: '✅', cls: 'ok', label: '已完成' },
+  { emoji: '🔄', cls: 'doing', label: '进行中' },
+  { emoji: '⬜', cls: 'todo', label: '还没开始' },
+  { emoji: '⏸', cls: 'hold', label: '等你决定' },
+  { emoji: '🌱', cls: 'seed', label: '暂缓 / 等数据' },
+  { emoji: '🪓', cls: 'cut', label: '已否决 / 废弃' }
+];
+const STATUS_BY_EMOJI = Object.fromEntries(STATUS_META.map(s => [s.emoji, s.cls]));
+const META_BY_CLASS = Object.fromEntries(STATUS_META.map(s => [s.cls, s]));
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+}
+function inlineMarkdown(value) {
+  let s = escapeHtml(String(value ?? '').trim());
+  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  return s;
+}
+function plainCell(value) {
+  return String(value ?? '').replace(/[*`\[\]()]/g, '').replace(/\s+/g, ' ').trim();
+}
+function statusClass(cell) {
+  const s = String(cell ?? '').trim();
+  for (const [emoji, cls] of Object.entries(STATUS_BY_EMOJI)) if (s.startsWith(emoji)) return cls;
+  return 'todo';
+}
+function splitTable(line) {
+  return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+}
+function tableBody(rows) {
+  if (!rows.length) return [];
+  const headLen = rows[0].length;
+  return rows.slice(1).filter(r => r.length === headLen && r.join('').replace(/[|\-:\s]/g, ''));
+}
+function weakEvidence(ev) {
+  return !/#\d+|`[0-9a-f]{7,}|docs\/|REPO_MAP|PROJECT_STATE|UI_UNITY|本提交|git|收据/i.test(String(ev || ''));
+}
+function rowMeta(r) {
+  const node = r[0] || '', status = r[1] || '', evidence = r[2] || '';
+  const cls = statusClass(status);
+  return {
+    node, status, evidence, cls,
+    search: plainCell([node, status, evidence].join(' ')).toLowerCase(),
+    stateGroup: ['ok', 'cut'].includes(cls) ? 'closed' : 'open',
+    waitOwner: cls === 'hold' ? '1' : '0',
+    weak: weakEvidence(evidence) ? '1' : '0'
+  };
+}
+function parseDevMapMarkdown(markdown) {
+  const sections = [];
+  let current = null, table = [], rowId = 0;
+  const flush = () => {
+    for (const r of tableBody(table)) {
+      rowId += 1;
+      if (current) current.items.push({ id: rowId, ...rowMeta(r) });
+    }
+    table = [];
+  };
+  for (const line of String(markdown || '').split(/\r?\n/)) {
+    if (line.trim().startsWith('|')) { table.push(splitTable(line)); continue; }
+    flush();
+    const heading = /^##\s+(.+)$/.exec(line);
+    if (heading) {
+      const raw = heading[1].trim();
+      const m = /^([A-H])\s*·\s*(.+)$/.exec(raw);
+      current = { key: m ? m[1] : `#${sections.length + 1}`, heading: raw, name: m ? m[2].trim() : raw, items: [] };
+      sections.push(current);
+    } else if (line.startsWith('## ')) {
+      current = null;
+    }
+  }
+  flush();
+  return sections;
+}
+function summarize(sections) {
+  const flat = [];
+  sections.forEach(sec => sec.items.forEach(item => flat.push({ ...item, section: sec.key, sectionName: sec.name })));
+  const counts = Object.fromEntries(STATUS_META.map(s => [s.cls, 0]));
+  flat.forEach(i => { counts[i.cls] = (counts[i.cls] || 0) + 1; });
+  const total = flat.length, cut = counts.cut || 0, active = total - cut, done = counts.ok || 0;
+  return { flat, counts, total, cut, active, done, pct: active ? Math.round(done / active * 100) : 100 };
+}
+function normalizeGitHubInput(input) {
+  const raw = String(input || '').trim();
+  if (!raw) throw new Error('先粘一个 GitHub 仓库地址或 owner/repo。');
+  if (/^https?:\/\//i.test(raw)) {
+    const url = new URL(raw);
+    if (url.hostname === 'raw.githubusercontent.com') {
+      const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+      if (parts.length < 4) throw new Error('raw 链接里没看到仓库和路径。');
+      const branch = parts[2], path = parts.slice(3).join('/');
+      return { type: 'repo', owner: parts[0], repo: parts[1].replace(/\.git$/, ''), path, branch };
+    }
+    if (url.hostname === 'github.com' || url.hostname === 'www.github.com') {
+      const parts = url.pathname.split('/').filter(Boolean);
+      if (parts.length < 2) throw new Error('这个 GitHub 链接里没看到仓库名。');
+      const owner = parts[0], repo = parts[1].replace(/\.git$/, '');
+      const blobAt = parts.findIndex(p => p === 'blob');
+      if (blobAt >= 0 && parts[blobAt + 1] && parts[blobAt + 2]) {
+        const branch = parts[blobAt + 1], path = parts.slice(blobAt + 2).join('/');
+        return { type: 'repo', owner, repo, path, branch };
+      }
+      const treeAt = parts.findIndex(p => p === 'tree');
+      if (treeAt >= 0 && parts[treeAt + 1]) {
+        const branch = parts[treeAt + 1], rest = parts.slice(treeAt + 2).join('/');
+        const path = rest ? `${rest.replace(/\/$/, '')}/DEV_MAP.md` : 'docs/DEV_MAP.md';
+        return { type: 'repo', owner, repo, path, branch };
+      }
+      return { type: 'repo', owner, repo, path: 'docs/DEV_MAP.md' };
+    }
+    return { type: 'direct', url: raw, owner: '', repo: '', branch: '', path: '', branches: [] };
+  }
+  const cleaned = raw.replace(/^github\.com\//, '').replace(/\.git$/, '').replace(/^\/+|\/+$/g, '');
+  const m = /^([^/\s]+)\/([^/\s]+)(?:\/(.+))?$/.exec(cleaned);
+  if (!m) throw new Error('看不懂这个地址：用 owner/repo，或完整的 GitHub 文件链接。');
+  let rest = (m[3] || 'docs/DEV_MAP.md').replace(/^\/+/, '');
+  let branch = '';
+  const blob = /^blob\/([^/]+)\/(.+)$/.exec(rest);
+  const tree = /^tree\/([^/]+)(?:\/(.*))?$/.exec(rest);
+  if (blob) { branch = blob[1]; rest = blob[2]; }
+  else if (tree) { branch = tree[1]; rest = tree[2] ? `${tree[2].replace(/\/$/, '')}/DEV_MAP.md` : 'docs/DEV_MAP.md'; }
+  else if (rest === 'DEV_MAP.md') { rest = 'docs/DEV_MAP.md'; }
+  return { type: 'repo', owner: m[1], repo: m[2], path: rest, branch };
+}
+function githubHeaders(token, accept) {
+  const headers = accept ? { Accept: accept } : {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+async function readGitHubError(res) {
+  try {
+    const data = await res.json();
+    if (data && data.message) return data.message;
+  } catch (_) { /* 非 JSON 错误页就只报状态码 */ }
+  return `${res.status} ${res.statusText}`;
+}
+async function fetchText(url, token) {
+  const res = await fetch(url, { headers: githubHeaders(token) });
+  if (!res.ok) throw new Error(await readGitHubError(res));
+  return await res.text();
+}
+async function fetchRemoteMarkdown(input, token) {
+  const spec = normalizeGitHubInput(input);
+  if (spec.type === 'direct') {
+    return { text: await fetchText(spec.url, token), source: spec.url, title: spec.url };
+  }
+  const path = spec.path.split('/').map(encodeURIComponent).join('/');
+  const query = spec.branch ? `?ref=${encodeURIComponent(spec.branch)}` : '';
+  const url = `https://api.github.com/repos/${encodeURIComponent(spec.owner)}/${encodeURIComponent(spec.repo)}/contents/${path}${query}`;
+  const res = await fetch(url, { headers: githubHeaders(token, 'application/vnd.github.raw') });
+  if (!res.ok) {
+    const detail = await readGitHubError(res);
+    throw new Error(`读不到 ${spec.owner}/${spec.repo} 的 ${spec.path}${spec.branch ? '@' + spec.branch : ''}。\n${res.status}：${detail}\n如果这个文件确实存在：这是私有仓，不填 token 就会得到 404。\n填只读 Contents 权限的 token，或用“选择并记住这个 DEV_MAP.md”。`);
+  }
+  const branchNote = spec.branch ? `@${spec.branch}` : '';
+  return { text: await res.text(), source: url, title: `${spec.owner}/${spec.repo} · ${spec.path}${branchNote}` };
+}
+if (typeof module !== 'undefined') {
+  module.exports = { parseDevMapMarkdown, normalizeGitHubInput, summarize, fetchRemoteMarkdown };
+}
+
+if (typeof document !== 'undefined') {
+  const $ = id => document.getElementById(id);
+  const state = { source: '', title: '', markdown: '', sections: [], fileHandle: null };
+  const connect = $('connect'), viewer = $('viewer'), loading = $('loading');
+  const repoBadge = $('repoBadge'), search = $('search');
+  const onlyOpen = $('onlyOpen'), onlyOwner = $('onlyOwner'), onlyWeak = $('onlyWeak');
+  const tokenInput = $('tokenInput'), rememberToken = $('rememberToken');
+  const storedToken = sessionStorage.getItem('dev-map-viewer-token') || localStorage.getItem('dev-map-viewer-token') || '';
+  if (storedToken) tokenInput.value = storedToken;
+  rememberToken.checked = !!localStorage.getItem('dev-map-viewer-token');
+
+  const DB_NAME = 'dev-map-viewer', DB_STORE = 'handles', LAST_HANDLE_KEY = 'last-dev-map-md';
+  function openDb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(DB_STORE);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function idbGet(key) {
+    try {
+      const db = await openDb();
+      return await new Promise((resolve, reject) => { const req = db.transaction(DB_STORE, 'readonly').objectStore(DB_STORE).get(key); req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
+    } catch (_) { return null; }
+  }
+  async function idbPut(key, value) {
+    try {
+      const db = await openDb();
+      await new Promise((resolve, reject) => { const tx = db.transaction(DB_STORE, 'readwrite'); tx.objectStore(DB_STORE).put(value, key); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); });
+      return true;
+    } catch (_) { return false; }
+  }
+  async function idbDelete(key) {
+    try {
+      const db = await openDb();
+      await new Promise((resolve, reject) => { const tx = db.transaction(DB_STORE, 'readwrite'); tx.objectStore(DB_STORE).delete(key); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); });
+      return true;
+    } catch (_) { return false; }
+  }
+  async function saveLastHandle(handle) { return await idbPut(LAST_HANDLE_KEY, { handle, name: handle.name, ts: Date.now() }); }
+  async function getLastHandle() { return await idbGet(LAST_HANDLE_KEY); }
+  async function forgetLastHandle() { return await idbDelete(LAST_HANDLE_KEY); }
+  async function refreshLastLocalCard() {
+    const saved = await getLastHandle();
+    const card = $('lastLocalCard');
+    if (saved && saved.handle) { $('lastLocalName').textContent = saved.name || 'DEV_MAP.md'; card.hidden = false; } else { card.hidden = true; }
+  }
+  async function loadFromHandle(handle) {
+    if (!handle) throw new Error('没有上次打开的本地文件。');
+    const options = { mode: 'read' };
+    let perm = 'prompt';
+    try { perm = await handle.queryPermission(options); if (perm !== 'granted') perm = await handle.requestPermission(options); } catch (_) { perm = 'granted'; }
+    if (perm !== 'granted') throw new Error('浏览器没有授予读取这个文件的权限。');
+    const file = await handle.getFile();
+    state.fileHandle = handle;
+    await loadMarkdown(await file.text(), file.name, file.name);
+  }
+
+  function showConnect(message) {
+    connect.hidden = false; viewer.hidden = true; loading.hidden = true;
+    const err = $('connectError');
+    if (message) { err.hidden = false; err.textContent = message; } else { err.hidden = true; err.textContent = ''; }
+    repoBadge.textContent = '还没连接仓库';
+    state.fileHandle = null; state.source = '';
+  }
+  function showLoading(text) { connect.hidden = true; viewer.hidden = true; loading.hidden = false; loading.textContent = text || '正在读取开发树…'; }
+  function badgeHtml(status) {
+    const cls = statusClass(status);
+    return `<span class="badge ${cls}">${escapeHtml(status)}</span>`;
+  }
+  function auditList(items) {
+    if (!items.length) return '<li class="audit-none">没有</li>';
+    const rows = items.slice(0, 5).map(i => `<li><a href="#row-${i.id}"><b>${escapeHtml(i.section)}</b> ${inlineMarkdown(i.node)}</a></li>`);
+    if (items.length > 5) rows.push(`<li class="audit-more">另外 ${items.length - 5} 件，见证据总表</li>`);
+    return rows.join('\n');
+  }
+  function countsText(items) {
+    return STATUS_META.map(s => {
+      const n = items.filter(i => i.cls === s.cls).length;
+      return n ? `${s.emoji} ${n}` : '';
+    }).filter(Boolean).join(' · ') || '空';
+  }
+  function renderAll(markdown, title, source) {
+    const sections = parseDevMapMarkdown(markdown);
+    const s = summarize(sections);
+    state.markdown = markdown; state.sections = sections; state.title = title; state.source = source;
+    $('repoTitle').textContent = '开发树总览';
+    $('repoSummary').innerHTML = `来源 <code>${escapeHtml(title)}</code> · 有效计划 <b>${s.active}</b> 件 · 已完成 <b>${s.done}</b> 件；🪓 废案 ${s.cut} 件保留用于防重复提。`;
+    $('mindRootName').textContent = title.split(' · ')[0] || '开发树';
+    $('progressRing').style.setProperty('--p', String(s.pct));
+    $('donePct').textContent = `${s.pct}%`;
+    $('summaryChips').innerHTML = STATUS_META.map(m => `<span class="sum-chip ${m.cls}"><b>${s.counts[m.cls] || 0}</b>${m.emoji} ${escapeHtml(m.label)}</span>`).join('');
+    const openItems = s.flat.filter(i => i.stateGroup === 'open');
+    const ownerItems = s.flat.filter(i => i.cls === 'hold');
+    const todoItems = s.flat.filter(i => i.cls === 'todo');
+    const doingItems = s.flat.filter(i => i.cls === 'doing');
+    const weakItems = s.flat.filter(i => i.weak === '1' && i.cls !== 'ok' && i.cls !== 'cut');
+    $('auditOpenCount').textContent = openItems.length; $('auditOpenList').innerHTML = auditList(openItems);
+    $('auditOwnerCount').textContent = ownerItems.length; $('auditOwnerList').innerHTML = auditList(ownerItems);
+    $('auditTodoCount').textContent = todoItems.length; $('auditTodoList').innerHTML = auditList(todoItems);
+    $('auditDoingCount').textContent = doingItems.length; $('auditDoingList').innerHTML = auditList(doingItems);
+    $('auditWeakCount').textContent = weakItems.length; $('auditWeakList').innerHTML = auditList(weakItems);
+    $('board').innerHTML = STATUS_META.map(m => {
+      const items = s.flat.filter(i => i.cls === m.cls);
+      const cards = items.map(i => `<a class="item-card ${i.cls}" href="#row-${i.id}" data-search="${escapeHtml((i.section + ' ' + i.search).toLowerCase())}" data-state-group="${i.stateGroup}" data-wait-owner="${i.waitOwner}" data-weak="${i.weak}"><span class="card-meta"><em>${escapeHtml(i.section)}</em>${badgeHtml(i.status)}</span><b>${inlineMarkdown(i.node)}</b><span class="card-ev">${inlineMarkdown(i.evidence)}</span></a>`).join('');
+      return `<section class="lane lane-${m.cls}" data-status="${m.cls}"><header><span class="badge ${m.cls}">${m.emoji} ${escapeHtml(m.label)}</span><b>${items.length}</b></header><div class="lane-items">${cards || '<div class="lane-empty">这一栏是空的</div>'}</div></section>`;
+    }).join('');
+    $('branches').innerHTML = sections.map(sec => {
+      const children = sec.items.map(item => `<a class="tree-node ${item.cls}" href="#row-${item.id}" data-search="${escapeHtml((sec.key + ' ' + sec.name + ' ' + item.search).toLowerCase())}" data-state-group="${item.stateGroup}" data-wait-owner="${item.waitOwner}" data-weak="${item.weak}"><span class="tree-emoji">${META_BY_CLASS[item.cls].emoji}</span><span class="tree-main"><b>${inlineMarkdown(item.node)}</b><small>${inlineMarkdown(item.evidence)}</small></span></a>`).join('');
+      return `<details class="section-node" open><summary><span class="section-key">${escapeHtml(sec.key)}</span><span class="section-name">${inlineMarkdown(sec.name)}</span><span class="section-counts">${escapeHtml(countsText(sec.items))}</span></summary><div class="tree-children">${children || '<div class="lane-empty">这一线还没有节点</div>'}</div></details>`;
+    }).join('');
+    $('detailTable').innerHTML = sections.map(sec => `<h2 id="sec-${escapeHtml(sec.key)}">${inlineMarkdown(sec.heading)}</h2><div class="tbl-wrap"><table><thead><tr><th>节点</th><th>状态</th><th>证据 / 去向</th></tr></thead><tbody>${sec.items.map(item => `<tr id="row-${item.id}" data-search="${escapeHtml(item.search)}" data-state-group="${item.stateGroup}" data-wait-owner="${item.waitOwner}" data-weak="${item.weak}"><td>${inlineMarkdown(item.node)}</td><td>${badgeHtml(item.status)}</td><td>${inlineMarkdown(item.evidence)}</td></tr>`).join('')}</tbody></table></div>`).join('');
+    repoBadge.textContent = `${title} · 上次读取 ${new Date().toLocaleTimeString()}`;
+    connect.hidden = true; loading.hidden = true; viewer.hidden = false;
+    applyFilters();
+  }
+  async function loadMarkdown(markdown, title, source) {
+    if (!markdown.trim()) throw new Error('这个 DEV_MAP.md 是空的。');
+    renderAll(markdown, title, source);
+  }
+  async function loadRemote(input) {
+    const token = tokenInput.value.trim();
+    const sourceKey = String(input || '').trim();
+    localStorage.removeItem('dev-map-viewer-last-source');
+    if (rememberToken.checked && token) localStorage.setItem('dev-map-viewer-token', token); else if (!rememberToken.checked) localStorage.removeItem('dev-map-viewer-token');
+    if (token) sessionStorage.setItem('dev-map-viewer-token', token);
+    showLoading('正在从 GitHub 读取最新 DEV_MAP.md…');
+    const got = await fetchRemoteMarkdown(input, token);
+    localStorage.setItem('dev-map-viewer-last-source', sourceKey);
+    await loadMarkdown(got.text, got.title, sourceKey);
+  }
+  async function loadFile(file) {
+    showLoading(`正在读取 ${file.name}…`);
+    const text = await file.text();
+    await loadMarkdown(text, file.name, file.name);
+  }
+  function applyView(name) {
+    document.querySelectorAll('.view').forEach(s => { s.hidden = s.id !== `view-${name}`; });
+    document.querySelectorAll('.view-tab').forEach(b => { const active = b.dataset.view === name; b.classList.toggle('active', active); b.setAttribute('aria-selected', String(active)); });
+  }
+  function applyFilters() {
+    const kw = search.value.trim().toLowerCase();
+    document.querySelectorAll('[data-search]').forEach(el => {
+      let hit = !kw || (el.dataset.search || '').toLowerCase().includes(kw);
+      if (hit && onlyOpen.checked && el.dataset.stateGroup !== 'open') hit = false;
+      if (hit && onlyOwner.checked && el.dataset.waitOwner !== '1') hit = false;
+      if (hit && onlyWeak.checked && el.dataset.weak !== '1') hit = false;
+      el.classList.toggle('miss', !hit); el.classList.toggle('hit', !!kw && hit);
+    });
+    document.querySelectorAll('.lane').forEach(lane => {
+      lane.classList.toggle('lane-filtered-empty', ![...lane.querySelectorAll('.item-card')].some(c => !c.classList.contains('miss')));
+    });
+  }
+  document.querySelectorAll('.view-tab').forEach(btn => btn.addEventListener('click', () => applyView(btn.dataset.view)));
+  [search, onlyOpen, onlyOwner, onlyWeak].forEach(el => { el.addEventListener('input', applyFilters); el.addEventListener('change', applyFilters); });
+  $('repoForm').addEventListener('submit', event => { event.preventDefault(); loadRemote($('repoInput').value).catch(e => showConnect(String(e.message || e))); });
+  document.querySelectorAll('[data-example]').forEach(btn => btn.addEventListener('click', () => { $('repoInput').value = btn.dataset.example; loadRemote(btn.dataset.example).catch(e => showConnect(String(e.message || e))); }));
+  $('fileInput').addEventListener('change', event => { const file = event.target.files && event.target.files[0]; if (file) { state.fileHandle = null; loadFile(file).catch(e => showConnect(String(e.message || e))); } });
+  $('pickFileBtn').addEventListener('click', async event => {
+    event.preventDefault(); event.stopPropagation();
+    if (!window.showOpenFilePicker) { showConnect('这个浏览器不支持“选择并记住文件”。请改用拖入，或用 Chrome / Edge。'); return; }
+    try {
+      const [handle] = await window.showOpenFilePicker({ multiple: false, types: [{ description: 'DEV_MAP.md', accept: { 'text/markdown': ['.md'], 'text/plain': ['.md'] } }] });
+      await saveLastHandle(handle);
+      await refreshLastLocalCard();
+      await loadFromHandle(handle);
+    } catch (e) { if (e && e.name === 'AbortError') return; showConnect(String(e.message || e)); }
+  });
+  $('openLastLocalBtn').addEventListener('click', async () => { try { const saved = await getLastHandle(); await loadFromHandle(saved && saved.handle); } catch (e) { showConnect(String(e.message || e)); } });
+  $('forgetLocalBtn').addEventListener('click', async () => { await forgetLastHandle(); await refreshLastLocalCard(); });
+  const drop = $('dropZone');
+  ['dragenter', 'dragover'].forEach(type => drop.addEventListener(type, event => { event.preventDefault(); drop.classList.add('dragover'); }));
+  ['dragleave', 'drop'].forEach(type => drop.addEventListener(type, event => { event.preventDefault(); drop.classList.remove('dragover'); }));
+  drop.addEventListener('drop', event => { const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0]; if (file) { state.fileHandle = null; loadFile(file).catch(e => showConnect(String(e.message || e))); } });
+  $('refreshBtn').addEventListener('click', async () => {
+    if (state.fileHandle) { try { await loadFromHandle(state.fileHandle); } catch (e) { showConnect(String(e.message || e)); } return; }
+    if (state.source && state.source !== state.title) { loadRemote(state.source).catch(e => showConnect(String(e.message || e))); return; }
+    if (state.markdown) renderAll(state.markdown, state.title, state.source);
+  });
+  $('disconnectBtn').addEventListener('click', async () => { localStorage.removeItem('dev-map-viewer-last-source'); await forgetLastHandle(); await refreshLastLocalCard(); showConnect(''); });
+  (async () => {
+    await refreshLastLocalCard();
+    const params = new URLSearchParams(location.search);
+    const initialRepo = params.get('repo') || localStorage.getItem('dev-map-viewer-last-source') || '';
+    if (initialRepo) { $('repoInput').value = initialRepo; loadRemote(initialRepo).catch(e => showConnect(String(e.message || e))); }
+  })();
+}
+</script>
+</body>
+</html>

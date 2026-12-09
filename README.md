@@ -1,6 +1,7 @@
 # alaxee-dev-map-template · 开发树（可独立成仓的模板目录）
 
-> 出处：远黛仓库 `docs/DEV_MAP.md` 长出来的可复用形态（2026-12-09）。**本目录就是模板仓的完整内容**——想开成 GitHub 上的模板仓，原样复制 + `git init + push` 即可（步骤见下）。
+> 出处：远黛仓库 `docs/DEV_MAP.md` 长出来的可复用形态（2026-12-09）。**模板仓已上线：[alaxeecc/alaxee-dev-map-template](https://github.com/alaxeecc/alaxee-dev-map-template)**（开了 Template 开关）——新项目开仓选 “Use this template” 即可；本目录是同一份内容在本仓库的副本，老项目也可以只拷需要的文件。
+> **固定跳转链接：<https://alaxeecc.github.io/alaxee-dev-map-template/>** —— 会自动跳到 `tools/dev-map-viewer.html`，适合加入收藏夹；页面本体随模板仓更新，仓库最新版自动生效。
 > 适用：任何用 git 的仓库，想要一份长期有效的「开发进度主干」：一层一层看什么做完了、什么卡在等决定、什么废弃了。
 
 ## 目录内容
@@ -8,8 +9,10 @@
 | 路径 | 干嘛 |
 |---|---|
 | `docs/DEV_MAP.md` | 开发树骨架（图例 ✅🔄⬜⏸🌱🪓 + mermaid 主干 + 表格 + 更新契约） |
-| `docs/DEV_MAP.html` | 单文件查看器（滚轮缩放、拖拽平移、双击复位、搜索过滤、锚点目录；mermaid 走 CDN，断网时图不显示但表格完整） |
+| `docs/DEV_MAP.html` | 单文件查看器（状态分栏、待你处理提示、开发线折叠图、搜索/筛选；无需网络） |
 | `scripts/build_dev_map_html.py` | md→html 生成器（仅标准库）：改 md 后 `python scripts/build_dev_map_html.py` 重生成 |
+| `tools/dev-map-viewer.html` | 独立单文件查看器：双击即开；可记住上次 GitHub 仓库/本地文件，下次自动读最新 |
+| `index.html` / `.nojekyll` | GitHub Pages 跳转入口：固定链接打开后自动跳到查看器 |
 | `AGENTS.snippet.md` | 贴进目标仓库 `AGENTS.md` 的「开发树纪律」（同提交更新 + 废弃必须写三样） |
 | `README.md` | 本文件 |
 
@@ -23,23 +26,9 @@
    - 之后每条改动**同提交更新树**。
 3. 只要 markdown：只拷 `docs/DEV_MAP.md` 就够了，GitHub 直接渲染 mermaid。
 
-## 现在就靠它开模板仓（你本地操作，不需要任何授权给我）
+## 模板仓怎么维护
 
-模板仓还没建在 GitHub 上；你想建就这样（全在你本地，约 2 分钟）：
-
-```bash
-# 1) 从远黛仓库复制模板目录到一个新位置（别在原仓库里 git init）
-cp -r 你的远黛仓库/templates/dev-map ~/alaxee-dev-map-template && cd ~/alaxee-dev-map-template
-
-# 2) 初始化并推送到你建好的空仓（alaxeecc/alaxee-dev-map-template，公开或私有都行）
-git init -b main && git add -A && git commit -m "init: dev-map template"
-git remote add origin https://github.com/alaxeecc/alaxee-dev-map-template.git
-git push -u origin main
-
-# 3) 浏览器打开该仓库 → Settings → General → 勾上「Template repository」
-```
-
-之后任何新项目开仓都能 “Use this template”。模板仓和远黛仓库互不影响；远黛这边要改进模板时，改这里（或一并推到模板仓）。
+线上模板仓：[alaxeecc/alaxee-dev-map-template](https://github.com/alaxeecc/alaxee-dev-map-template)（Template 开关已开）。以后模板改进：先改本目录、再整包同步线上；同步时需要该仓的写权限。当前本仓副本包含 Pages 跳转入口；线上模板仓是否已同步、Pages 是否已开，需要能写/开 Pages 的凭据才行。
 
 ## 纪律（和远黛一致）
 
