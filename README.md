@@ -13,7 +13,6 @@
 | `scripts/build_dev_map_html.py` | md→html 生成器（仅标准库）：改 md 后 `python scripts/build_dev_map_html.py` 重生成 |
 | `tools/dev-map-viewer.html` | 独立单文件查看器：双击即开；拖入仅临时预览不会自动更新；记住仓库里的 `docs/DEV_MAP.md` 后下次打开自动读最新；有“脑图（可缩放）”视图；可编辑“✎ 主人备注”并写回/下载为带备注的 `docs/DEV_MAP.md`；私有仓可“一键打开预填只读 token 表单”+“读取仓库列表” |
 | `index.html` / `.nojekyll` | GitHub Pages 跳转入口：固定链接打开后自动跳到查看器 |
-| `AGENTS.snippet.md` | 贴进目标仓库 `AGENTS.md` 的「开发树纪律」（同提交更新 + 废弃必须写三样） |
 | `README.md` | 本文件 |
 
 ## 在其他项目里用（15 分钟）
@@ -21,7 +20,7 @@
 1. **新项目（有 Template 仓了之后）**：GitHub 上点 “Use this template”，树和纪律直接带过来。
 2. **老项目套用**：
    - 拷 `docs/DEV_MAP.md` 到你的 `docs/`；想要单文件查看器，连 `docs/DEV_MAP.html` + `scripts/build_dev_map_html.py` 一起拷；
-   - 把 `AGENTS.snippet.md` 的内容粘进你的 `AGENTS.md`；
+   - 把远黛仓库的 `docs/DEV_MAP.md` 纪律（同提交更新 + 废弃节点必须写三样）贴进你的 `AGENTS.md`；
    - **回填一次**：`git log --format='%h %ad %s' --date=short | tac`，认一遍主线，每个重要里程碑挂一个节点（证据写 commit hash / PR 号）；
    - 之后每条改动**同提交更新树**。
 3. 只要 markdown：只拷 `docs/DEV_MAP.md` 就够了，GitHub 直接渲染 mermaid。
